@@ -1,4 +1,4 @@
-import type { TorchPreset, TorchView } from '~/components/TorchStudio'
+import type { TorchSettings } from '~/components/TorchStudio'
 
 const vertexSource = `
 attribute vec2 position;
@@ -19,7 +19,9 @@ uniform sampler2D depthMap;
 uniform vec2 pointerUV;
 uniform vec2 crop;
 uniform vec2 aspect;
-uniform int neon;
+uniform int preset;
+uniform float intensity;
+uniform float specular;
 uniform int view;
 
 const float depthScale = 0.58;
@@ -58,7 +60,9 @@ vec3 illuminate(vec2 uv, float depth, vec3 normal, vec3 albedo, vec2 lamp, vec3 
   float glint = pow(max(dot(normal, halfway), 0.0), 42.0) * smoothstep(0.0, 0.26, lambert);
   vec2 lightUV = (lamp - 0.5) * crop + 0.5;
   float shadow = visibility(uv, surfaceHeight, lightUV, distance);
-  return (albedo * diffuse + vec3(glint * 0.62)) * color * (cone * shadow * power);
+  vec3 reflection = mix(color, vec3(1.0, 0.95, 0.88), 0.24);
+  return (albedo * diffuse * color + glint * 0.62 * specular * reflection)
+       * (cone * shadow * power * intensity);
 }
 
 void main() {
@@ -79,17 +83,24 @@ void main() {
   vec3 albedo = pow(texture2D(albedoMap, uv).rgb, vec3(2.2));
   vec3 normal = normalize(texture2D(normalMap, uv).rgb * 2.0 - 1.0 + vec3(0.0, 0.0, 0.001));
   // Cool, low-level fill, expressed in display space before linearizing.
-  vec3 lit = albedo * pow(vec3(0.20, 0.24, 0.31), vec3(2.2));
-  if (neon == 1) {
+  vec3 fill = preset == 2 ? vec3(0.18, 0.20, 0.34) : vec3(0.20, 0.24, 0.31);
+  vec3 lit = albedo * pow(fill, vec3(2.2));
+  if (preset == 1) {
     vec2 rim = vec2(1.0 - pointerUV.x, 1.0 - pointerUV.y) + vec2(0.10, 0.12);
     lit += illuminate(uv, depth, normal, albedo, pointerUV, vec3(0.04, 0.85, 1.0), 1.85);
     lit += illuminate(uv, depth, normal, albedo, rim, vec3(1.0, 0.035, 0.55), 1.55);
   } else {
-    lit += illuminate(uv, depth, normal, albedo, pointerUV, vec3(1.0, 0.61, 0.30), 1.9);
+    // #FFE135 converted from sRGB to linear light.
+    vec3 key = preset == 2 ? vec3(1.0, 0.753, 0.036) : vec3(1.0, 0.61, 0.30);
+    lit += illuminate(uv, depth, normal, albedo, pointerUV, key, 1.9);
   }
 
-  // Roll off hot highlights while retaining high local contrast.
-  gl_FragColor = vec4(pow(max(lit / (1.0 + 0.45 * lit), 0.0), vec3(1.0 / 2.2)), 1.0);
+  // Preserve the linear midtones, then ease bright peaks into a filmic shoulder.
+  // Scale RGB together so the shoulder preserves the hue of the key.
+  float peak = max(max(lit.r, lit.g), lit.b);
+  float shoulder = 0.5 + 0.5 * (1.0 - exp(-2.0 * max(peak - 0.5, 0.0)));
+  lit *= min(1.0, shoulder / max(peak, 0.0001));
+  gl_FragColor = vec4(pow(max(lit, 0.0), vec3(1.0 / 2.2)), 1.0);
 }
 `
 
@@ -153,14 +164,16 @@ export function createRelighter(
     const pointer = gl.getUniformLocation(program, 'pointerUV')
     const crop = gl.getUniformLocation(program, 'crop')
     const aspect = gl.getUniformLocation(program, 'aspect')
-    const neon = gl.getUniformLocation(program, 'neon')
+    const lightPreset = gl.getUniformLocation(program, 'preset')
+    const beamIntensity = gl.getUniformLocation(program, 'intensity')
+    const specularStrength = gl.getUniformLocation(program, 'specular')
     const viewMode = gl.getUniformLocation(program, 'view')
     const imageAspect = images[0].naturalWidth / images[0].naturalHeight
 
     return {
       draw(
         width: number, height: number, cssWidth: number, cssHeight: number,
-        x: number, y: number, preset: TorchPreset, view: TorchView
+        x: number, y: number, { preset, view, intensity, specular }: TorchSettings
       ) {
         const viewportAspect = cssWidth / cssHeight
         const shortEdge = Math.min(cssWidth, cssHeight)
@@ -169,7 +182,9 @@ export function createRelighter(
         gl.uniform2f(pointer, x, y)
         gl.uniform2f(crop, Math.min(1, scale), Math.min(1, 1 / scale))
         gl.uniform2f(aspect, cssWidth / shortEdge, cssHeight / shortEdge)
-        gl.uniform1i(neon, preset === 'neon' ? 1 : 0)
+        gl.uniform1i(lightPreset, preset === 'neon' ? 1 : preset === 'banana' ? 2 : 0)
+        gl.uniform1f(beamIntensity, intensity)
+        gl.uniform1f(specularStrength, specular)
         gl.uniform1i(viewMode, view === 'normals' ? 1 : view === 'depth' ? 2 : 0)
         gl.drawArrays(gl.TRIANGLES, 0, 3)
       },

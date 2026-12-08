@@ -330,7 +330,7 @@ function ProjectCard({ project, torch }: { project: Project; torch: boolean }) {
           <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg-secondary)] to-transparent opacity-0 group-hover:opacity-60 transition-opacity torch-image-shade" />
           {relit && (
             <span className="torch-card-spark" aria-label="3D relighting">
-              <span aria-hidden="true">✦</span> 3D
+              <span className="torch-card-led" aria-hidden="true" /> 3D
             </span>
           )}
         </div>

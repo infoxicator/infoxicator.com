@@ -120,7 +120,8 @@ function RelightingCanvas({
       if (surface.height !== height) surface.height = height
 
       const pointer = torchPointer
-      const { preset, view } = settings.current
+      const studio = settings.current
+      const { preset, view } = studio
       const orbit = preset === 'orbit' && view === 'lit'
       const phase = time * (2 * Math.PI / 4800)
       const targetX = orbit ? 0.5 + 0.48 * Math.cos(phase) : pointer ? (pointer.x - rect.left) / rect.width : 0.5
@@ -128,7 +129,7 @@ function RelightingCanvas({
       const moving = Math.hypot((targetX - x) * rect.width, (targetY - y) * rect.height) > 0.2
       x = moving ? x + (targetX - x) * 0.2 : targetX
       y = moving ? y + (targetY - y) * 0.2 : targetY
-      renderer.draw(width, height, rect.width, rect.height, x, y, preset, view)
+      renderer.draw(width, height, rect.width, rect.height, x, y, studio)
       surface.dataset.ready = ''
       if (orbit || (view === 'lit' && moving)) scheduleFrame()
     }
