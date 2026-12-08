@@ -110,6 +110,7 @@ function BlogPost() {
           <div className="flex items-center gap-3 text-sm text-muted">
             <time dateTime={post.date}>
               {new Date(post.date).toLocaleDateString('en-US', {
+                timeZone: 'UTC',
                 year: 'numeric',
                 month: 'long',
                 day: 'numeric',
@@ -133,7 +134,10 @@ function BlogPost() {
 
         {/* Post Content */}
         <div className="prose">
-          <MarkdownRenderer content={post.content} />
+          <MarkdownRenderer
+            content={post.content}
+            cover={post.image ? { src: post.image, alt: post.title } : undefined}
+          />
         </div>
 
         {/* Post Footer */}

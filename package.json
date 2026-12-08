@@ -9,6 +9,7 @@
     "prebuild": "node scripts/generate-sitemap.mjs && node scripts/generate-og-images.mjs",
     "generate:sitemap": "node scripts/generate-sitemap.mjs",
     "generate:og": "node scripts/generate-og-images.mjs",
+    "generate:lighting-maps": "node scripts/generate-lighting-maps.mjs",
     "generate:og:force": "node scripts/generate-og-images.mjs --force",
     "preview": "vite preview",
     "start": "pnpx srvx --prod scripts/standalone-server.mjs"

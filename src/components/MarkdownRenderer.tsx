@@ -1,11 +1,14 @@
+import { RelightableImage } from './RelightableImage'
+import { lightingMaps } from '~/data/lightingMaps'
 import * as React from 'react'
 import { codeToHtml } from 'shiki'
 
 interface MarkdownRendererProps {
   content: string
+  cover?: { src: string; alt: string }
 }
 
-export function MarkdownRenderer({ content }: MarkdownRendererProps) {
+export function MarkdownRenderer({ content, cover }: MarkdownRendererProps) {
   const [elements, setElements] = React.useState<React.ReactNode[]>(() =>
     parseContentSync(content)
   )
@@ -22,7 +25,14 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
     }
   }, [content])
 
-  return <div>{elements}</div>
+  return (
+    <div>
+      {cover && lightingMaps[cover.src] && (
+        <RelightableImage {...cover} className="my-6 rounded border border-theme max-w-full" />
+      )}
+      {elements}
+    </div>
+  )
 }
 
 function looksLikeHtml(content: string): boolean {
@@ -159,7 +169,7 @@ function parseMarkdownSync(content: string): React.ReactNode[] {
       const [, alt, src] = imageMatch
       elements.push(
         <figure key={i} className="my-6">
-          <img
+          <RelightableImage
             src={src}
             alt={alt}
             className="rounded border border-theme max-w-full"
@@ -348,7 +358,7 @@ async function parseMarkdown(content: string): Promise<React.ReactNode[]> {
       const [, alt, src] = imageMatch
       elements.push(
         <figure key={i} className="my-6">
-          <img
+          <RelightableImage
             src={src}
             alt={alt}
             className="rounded border border-theme max-w-full"
@@ -625,7 +635,7 @@ async function renderHtmlNode(
       }
       const alt = element.getAttribute('alt') || ''
       return (
-        <img
+        <RelightableImage
           key={key}
           src={src}
           alt={alt}
@@ -929,7 +939,7 @@ function renderInlineElements(text: string): React.ReactNode {
     if (imageMatch) {
       const [, alt, src] = imageMatch
       return (
-        <img
+        <RelightableImage
           key={i}
           src={src}
           alt={alt}

@@ -1,4 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { RelightableImage } from '~/components/RelightableImage'
+import { TorchHint } from '~/components/ThemeSwitcher'
 import { seo } from '~/utils/seo'
 import { SITE_AUTHOR, buildUrl } from '~/utils/site'
 
@@ -245,6 +247,7 @@ function ProjectsPage() {
         <p className="text-secondary">
           A collection of things I've built, contributed to, or am currently experimenting with.
         </p>
+        <TorchHint />
       </header>
 
       {/* All Projects Grid */}
@@ -301,17 +304,18 @@ function ProjectCard({ project }: { project: Project }) {
   // Primary link: prefer link, fallback to youtube
   const primaryUrl = project.link || project.youtube
 
-  const cardContent = (
-    <>
+  return (
+    <article className="relative group border border-theme rounded-lg overflow-hidden hover:border-accent transition-colors bg-secondary flex flex-col">
       {/* Image */}
       {project.image && (
         <div className="relative aspect-video overflow-hidden bg-tertiary">
-          <img
+          <RelightableImage
+            fit="cover"
             src={project.image}
             alt={project.title}
-            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+            className="w-full h-full transition-transform duration-500 group-hover:scale-105"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg-secondary)] to-transparent opacity-0 group-hover:opacity-60 transition-opacity" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg-secondary)] to-transparent opacity-0 group-hover:opacity-60 transition-opacity torch-image-shade" />
         </div>
       )}
 
@@ -329,17 +333,25 @@ function ProjectCard({ project }: { project: Project }) {
               )}
             </div>
             <h2 className="text-lg font-semibold text-primary group-hover:text-accent transition-colors">
-              {project.title}
+              {primaryUrl ? (
+                <a
+                  href={primaryUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-inherit after:absolute after:inset-0 focus-visible:underline"
+                >
+                  {project.title}
+                </a>
+              ) : project.title}
             </h2>
           </div>
-          {/* Links - stop propagation to allow individual clicks */}
+          {/* Keep the action links above the expanded title link. */}
           <div className="flex items-center gap-1 shrink-0 relative z-10">
             {project.github && (
               <a
                 href={project.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={(e) => e.stopPropagation()}
                 className="p-1.5 rounded hover:bg-tertiary transition-colors text-muted hover:text-primary"
                 aria-label={`${project.title} on GitHub`}
               >
@@ -357,7 +369,6 @@ function ProjectCard({ project }: { project: Project }) {
                 href={project.link}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={(e) => e.stopPropagation()}
                 className="p-1.5 rounded hover:bg-tertiary transition-colors text-muted hover:text-primary"
                 aria-label={`Visit ${project.title}`}
               >
@@ -376,7 +387,6 @@ function ProjectCard({ project }: { project: Project }) {
                 href={project.youtube}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={(e) => e.stopPropagation()}
                 className="p-1.5 rounded hover:bg-tertiary transition-colors text-muted hover:text-primary"
                 aria-label={`Watch ${project.title} on YouTube`}
               >
@@ -408,27 +418,6 @@ function ProjectCard({ project }: { project: Project }) {
           )}
         </div>
       </div>
-    </>
-  )
-
-  // If there's a primary URL, wrap in a link
-  if (primaryUrl) {
-    return (
-      <a
-        href={primaryUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="group border border-theme rounded-lg overflow-hidden hover:border-accent transition-colors bg-secondary flex flex-col cursor-pointer"
-      >
-        {cardContent}
-      </a>
-    )
-  }
-
-  // No link available, render as article
-  return (
-    <article className="group border border-theme rounded-lg overflow-hidden bg-secondary flex flex-col">
-      {cardContent}
     </article>
   )
 }

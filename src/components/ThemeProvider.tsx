@@ -1,6 +1,6 @@
 import * as React from 'react'
 
-export type Theme = 'light' | 'dark-side' | 'terminal-green' | 'vibe-code'
+export type Theme = 'light' | 'dark-side' | 'terminal-green' | 'vibe-code' | 'torch'
 
 interface ThemeContextType {
   theme: Theme
@@ -15,38 +15,34 @@ const themes: { id: Theme; name: string }[] = [
   { id: 'dark-side', name: 'Dark Side' },
   { id: 'terminal-green', name: 'Terminal' },
   { id: 'vibe-code', name: 'Vibe Code' },
+  { id: 'torch', name: 'Torch Mode' },
 ]
 
+// Apply the saved palette before paint. React starts from the same state as SSR.
+export const themeInitScript = `try {
+  const theme = localStorage.getItem('theme')
+  if (${JSON.stringify(themes.map(({ id }) => id))}.includes(theme)) {
+    document.documentElement.setAttribute('data-theme', theme)
+  }
+} catch {}`
+
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = React.useState<Theme>(() => {
-    if (typeof document === 'undefined') {
-      return 'light'
-    }
-
-    const attrTheme = document.documentElement.getAttribute('data-theme') as Theme | null
-    if (attrTheme && themes.some((t) => t.id === attrTheme)) {
-      return attrTheme
-    }
-
-    const savedTheme = localStorage.getItem('theme') as Theme | null
-    if (savedTheme && themes.some((t) => t.id === savedTheme)) {
-      return savedTheme
-    }
-
-    return 'light'
-  })
+  const [theme, setThemeState] = React.useState<Theme>('light')
 
   React.useEffect(() => {
-    if (typeof document === 'undefined') {
-      return
-    }
-
-    document.documentElement.setAttribute('data-theme', theme)
-    localStorage.setItem('theme', theme)
-  }, [theme])
+    const saved = document.documentElement.getAttribute('data-theme')
+    const selected = themes.find(({ id }) => id === saved)
+    if (selected) setThemeState(selected.id)
+  }, [])
 
   const setTheme = (newTheme: Theme) => {
     setThemeState(newTheme)
+    document.documentElement.setAttribute('data-theme', newTheme)
+    try {
+      localStorage.setItem('theme', newTheme)
+    } catch {
+      // Allow the theme to change when browser storage is unavailable.
+    }
   }
 
   return (

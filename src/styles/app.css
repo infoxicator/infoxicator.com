@@ -63,6 +63,76 @@
   --code-bg: #140B24;
 }
 
+[data-theme="torch"] {
+  color-scheme: dark;
+  --bg-primary: #100e0c;
+  --bg-secondary: #1a1511;
+  --bg-tertiary: #261e17;
+  --text-primary: #fff3e4;
+  --text-secondary: #decbb7;
+  --text-muted: #ad9884;
+  --accent: #FFB454;
+  --accent-hover: #ffd29a;
+  --border: #413024;
+  --code-bg: #1a1511;
+}
+
+[data-theme="torch"] .profile-banner {
+  background-image: radial-gradient(ellipse at 12% 95%, #805026, #392419 37%, #1b1512 82%);
+}
+
+.relightable-image {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: middle;
+}
+
+.relightable-image > img {
+  display: block;
+}
+
+.relightable-image-cover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.relightable-image-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.relightable-image-canvas[data-ready] {
+  visibility: visible;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-theme="torch"] body {
+    background-image: radial-gradient(
+      circle 32rem at var(--torch-x, 50%) var(--torch-y, 35%),
+      #ffb45415,
+      transparent
+    );
+    background-attachment: fixed;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .torch-motion-hint,
+  .relightable-image-canvas[data-ready] {
+    display: none;
+  }
+}
+
+[data-theme="torch"] .relightable-image:has(canvas[data-ready]) + .torch-image-shade {
+  opacity: 0;
+}
+
 /*
   The default border color has changed to `currentcolor` in Tailwind CSS v4,
   so we've added these compatibility styles to make sure everything still
@@ -165,7 +235,9 @@
 [data-theme="terminal-green"] .shiki,
 [data-theme="terminal-green"] .shiki span,
 [data-theme="vibe-code"] .shiki,
-[data-theme="vibe-code"] .shiki span {
+[data-theme="vibe-code"] .shiki span,
+[data-theme="torch"] .shiki,
+[data-theme="torch"] .shiki span {
   color: var(--shiki-dark) !important;
   background-color: transparent !important;
 }

@@ -10,7 +10,8 @@ import {
 import * as React from 'react'
 import { DefaultCatchBoundary } from '~/components/DefaultCatchBoundary'
 import { NotFound } from '~/components/NotFound'
-import { ThemeProvider } from '~/components/ThemeProvider'
+import { TorchBeam } from '~/components/RelightableImage'
+import { ThemeProvider, themeInitScript } from '~/components/ThemeProvider'
 import { ThemeSwitcherButton, ThemeSwitcherPanel, ThemeSwitcherProvider } from '~/components/ThemeSwitcher'
 import { SearchButton, SearchModal, SearchProvider } from '~/components/Search'
 import appCss from '~/styles/app.css?url'
@@ -75,20 +76,7 @@ export const Route = createRootRoute({
         href: '/rss.xml',
       },
     ],
-    scripts: [
-      {
-        children: `
-          (function() {
-            const theme = localStorage.getItem('theme');
-            if (theme) {
-              document.documentElement.setAttribute('data-theme', theme);
-            } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-              document.documentElement.setAttribute('data-theme', 'dark');
-            }
-          })();
-        `,
-      },
-    ],
+    scripts: [{ children: themeInitScript }],
   }),
   errorComponent: (props) => {
     return (
@@ -111,16 +99,17 @@ function RootComponent() {
 
 function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
       <body className="min-h-screen flex flex-col">
         <ThemeProvider>
+          <TorchBeam />
           <ThemeSwitcherProvider>
             <SearchProvider>
-              <ThemeSwitcherPanel />
               <Header />
+              <ThemeSwitcherPanel />
               <main className="flex-1 w-full max-w-3xl mx-auto px-6 py-8">
                 {children}
               </main>
