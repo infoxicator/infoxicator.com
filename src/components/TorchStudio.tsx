@@ -24,7 +24,7 @@ export interface TorchSettings {
   specular: number
 }
 
-const defaults: TorchSettings = { preset: 'tungsten', view: 'lit', intensity: 1, specular: 0.75 }
+const defaults: TorchSettings = { preset: 'tungsten', view: 'lit', intensity: 1, specular: 0.55 }
 const StudioContext = React.createContext(defaults)
 
 export function useTorchStudio() {

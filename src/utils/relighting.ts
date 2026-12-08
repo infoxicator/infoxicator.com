@@ -20,6 +20,7 @@ uniform vec2 pointerUV;
 uniform vec2 crop;
 uniform vec2 aspect;
 uniform int preset;
+uniform bool portrait;
 uniform float intensity;
 uniform float specular;
 uniform int view;
@@ -32,6 +33,9 @@ float visibility(vec2 uv, float surfaceHeight, vec2 lightUV, float screenDistanc
   // Trace toward the light through the depth field. Keep the trace local and soften
   // the occlusion threshold with distance to approximate a small area light.
   float reach = min(0.88, 0.66 / max(screenDistance, 0.02));
+  // Portrait depth gradients need more separation before they count as blockers.
+  float bias = portrait ? 0.036 : 0.024;
+  float softness = portrait ? 0.105 : 0.079;
   float occlusion = 0.0;
   for (int i = 1; i <= 8; i++) {
     float t = float(i) * reach / 8.0;
@@ -41,9 +45,9 @@ float visibility(vec2 uv, float surfaceHeight, vec2 lightUV, float screenDistanc
     float excess = blocker - heightAlongRay;
     float inside = step(0.0, sampleUV.x) * step(sampleUV.x, 1.0)
                  * step(0.0, sampleUV.y) * step(sampleUV.y, 1.0);
-    occlusion = max(occlusion, inside * smoothstep(0.024, 0.079 + t * 0.035, excess));
+    occlusion = max(occlusion, inside * smoothstep(bias, softness + t * 0.035, excess));
   }
-  return 1.0 - occlusion * 0.93;
+  return mix(portrait ? 0.45 : 0.07, 1.0, 1.0 - occlusion);
 }
 
 vec3 illuminate(vec2 uv, float depth, vec3 normal, vec3 albedo, vec2 lamp, vec3 color, float power) {
@@ -57,11 +61,11 @@ vec3 illuminate(vec2 uv, float depth, vec3 normal, vec3 albedo, vec2 lamp, vec3 
   vec3 halfway = normalize(light + vec3(0.0, 0.0, 1.0));
   float lambert = max(dot(normal, light), 0.0);
   float diffuse = pow(lambert, 1.55);
-  float glint = pow(max(dot(normal, halfway), 0.0), 42.0) * smoothstep(0.0, 0.26, lambert);
+  float glint = pow(max(dot(normal, halfway), 0.0), portrait ? 30.0 : 42.0) * smoothstep(0.0, 0.26, lambert);
   vec2 lightUV = (lamp - 0.5) * crop + 0.5;
   float shadow = visibility(uv, surfaceHeight, lightUV, distance);
   vec3 reflection = mix(color, vec3(1.0, 0.95, 0.88), 0.24);
-  return (albedo * diffuse * color + glint * 0.62 * specular * reflection)
+  return (albedo * diffuse * color + glint * (portrait ? 0.48 : 0.62) * specular * reflection)
        * (cone * shadow * power * intensity);
 }
 
@@ -164,6 +168,7 @@ export function createRelighter(
     const pointer = gl.getUniformLocation(program, 'pointerUV')
     const crop = gl.getUniformLocation(program, 'crop')
     const aspect = gl.getUniformLocation(program, 'aspect')
+    gl.uniform1i(gl.getUniformLocation(program, 'portrait'), images[0].getAttribute('src') === '/profile.jpg' ? 1 : 0)
     const lightPreset = gl.getUniformLocation(program, 'preset')
     const beamIntensity = gl.getUniformLocation(program, 'intensity')
     const specularStrength = gl.getUniformLocation(program, 'specular')
