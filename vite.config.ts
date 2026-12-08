@@ -33,6 +33,9 @@ export default defineConfig({
         // Whether to extract links from the HTML and prerender them also
         crawlLinks: true,
 
+        // Linked images are already copied from public and must stay binary.
+        filter: ({ path }) => !path.startsWith('/images/'),
+
         // Number of times to retry a failed prerender job
         retryCount: 2,
 

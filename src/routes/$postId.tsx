@@ -24,7 +24,7 @@ export const Route = createFileRoute('/$postId')({
       }
     }
 
-    const image = post.image ?? `/og/${post.id}.svg`
+    const image = post.image ?? post.coverImage ?? `/og/${post.id}.svg`
     const resolvedImage =
       image.startsWith('http://') || image.startsWith('https://')
         ? image
@@ -104,6 +104,10 @@ function BlogPost() {
           <span aria-hidden="true">&larr;</span>
           Back to home
         </Link>
+
+        {post.coverImage && (
+          <img src={post.coverImage} alt="" className="w-full rounded" />
+        )}
 
         {/* Post Header */}
         <header className="space-y-4">
