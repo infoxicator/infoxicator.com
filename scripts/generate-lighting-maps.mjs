@@ -13,6 +13,8 @@ const fixtureSource = `${postImages}/nano-banana-time-machine.jpeg`
 const sources = [
   fixtureSource,
   '/profile.jpg',
+  '/images/projects/chatgpt-apps-postman.png',
+  '/images/projects/mcp-ui-postman.jpeg',
   `${postImages}/mcp-ui-shop.jpeg`,
   `${postImages}/adventures-of-fluffy.jpeg`,
   `${postImages}/city-quest-thumb.png`,

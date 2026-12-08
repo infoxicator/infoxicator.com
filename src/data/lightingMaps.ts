@@ -14,6 +14,18 @@ export const lightingMaps: Partial<Record<string, LightingMap>> = {
     "width": 400,
     "height": 400
   },
+  "/images/projects/chatgpt-apps-postman.png": {
+    "normal": "/images/lighting-maps/chatgpt-apps-postman_normal.jpg",
+    "depth": "/images/lighting-maps/chatgpt-apps-postman_depth.jpg",
+    "width": 3836,
+    "height": 2020
+  },
+  "/images/projects/mcp-ui-postman.jpeg": {
+    "normal": "/images/lighting-maps/mcp-ui-postman_normal.jpg",
+    "depth": "/images/lighting-maps/mcp-ui-postman_depth.jpg",
+    "width": 2048,
+    "height": 1536
+  },
   "/images/posts/side-projects-i-dont-have-time/mcp-ui-shop.jpeg": {
     "normal": "/images/lighting-maps/mcp-ui-shop_normal.jpg",
     "depth": "/images/lighting-maps/mcp-ui-shop_depth.jpg",

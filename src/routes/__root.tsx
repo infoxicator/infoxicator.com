@@ -10,6 +10,7 @@ import {
 import * as React from 'react'
 import { DefaultCatchBoundary } from '~/components/DefaultCatchBoundary'
 import { NotFound } from '~/components/NotFound'
+import { TorchStudioProvider } from '~/components/TorchStudio'
 import { TorchBeam } from '~/components/RelightableImage'
 import { ThemeProvider, themeInitScript } from '~/components/ThemeProvider'
 import { ThemeSwitcherButton, ThemeSwitcherPanel, ThemeSwitcherProvider } from '~/components/ThemeSwitcher'
@@ -105,18 +106,20 @@ function RootLayout({ children }: { children: React.ReactNode }) {
       </head>
       <body className="min-h-screen flex flex-col">
         <ThemeProvider>
-          <TorchBeam />
-          <ThemeSwitcherProvider>
-            <SearchProvider>
-              <Header />
-              <ThemeSwitcherPanel />
-              <main className="flex-1 w-full max-w-3xl mx-auto px-6 py-8">
-                {children}
-              </main>
-              <Footer />
-              <SearchModal />
-            </SearchProvider>
-          </ThemeSwitcherProvider>
+          <TorchStudioProvider>
+            <TorchBeam />
+            <ThemeSwitcherProvider>
+              <SearchProvider>
+                <Header />
+                <ThemeSwitcherPanel />
+                <main className="flex-1 w-full max-w-3xl mx-auto px-6 py-8">
+                  {children}
+                </main>
+                <Footer />
+                <SearchModal />
+              </SearchProvider>
+            </ThemeSwitcherProvider>
+          </TorchStudioProvider>
         </ThemeProvider>
         <Scripts />
       </body>

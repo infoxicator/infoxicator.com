@@ -1,5 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { RelightableImage } from '~/components/RelightableImage'
+import { useTheme } from '~/components/ThemeProvider'
+import { lightingMaps } from '~/data/lightingMaps'
 import { TorchHint } from '~/components/ThemeSwitcher'
 import { seo } from '~/utils/seo'
 import { SITE_AUTHOR, buildUrl } from '~/utils/site'
@@ -234,7 +236,16 @@ interface Project {
   status?: 'wip' | 'archived'
 }
 
+// Put the two static Postman thumbnails first when visitors turn on the torch.
+const torchHeroIds = new Set(['postman-chatgpt-apps-integration', 'postman-mcp-ui'])
+const torchProjects = [
+  ...projects.filter(({ id }) => torchHeroIds.has(id)),
+  ...projects.filter(({ id }) => !torchHeroIds.has(id)),
+]
+
 function ProjectsPage() {
+  const { theme } = useTheme()
+  const torch = theme === 'torch'
   return (
     <div className="space-y-12">
       {/* Header */}
@@ -252,8 +263,8 @@ function ProjectsPage() {
 
       {/* All Projects Grid */}
       <section className="grid md:grid-cols-2 gap-6">
-        {projects.map((project) => (
-          <ProjectCard key={project.id} project={project} />
+        {(torch ? torchProjects : projects).map((project) => (
+          <ProjectCard key={project.id} project={project} torch={torch} />
         ))}
       </section>
 
@@ -300,7 +311,8 @@ function ProjectsPage() {
   )
 }
 
-function ProjectCard({ project }: { project: Project }) {
+function ProjectCard({ project, torch }: { project: Project; torch: boolean }) {
+  const relit = torch && project.image && lightingMaps[project.image]
   // Primary link: prefer link, fallback to youtube
   const primaryUrl = project.link || project.youtube
 
@@ -313,9 +325,14 @@ function ProjectCard({ project }: { project: Project }) {
             fit="cover"
             src={project.image}
             alt={project.title}
-            className="w-full h-full transition-transform duration-500 group-hover:scale-105"
+            className={relit ? 'w-full h-full' : 'w-full h-full transition-transform duration-500 group-hover:scale-105'}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg-secondary)] to-transparent opacity-0 group-hover:opacity-60 transition-opacity torch-image-shade" />
+          {relit && (
+            <span className="torch-card-spark" aria-label="3D relighting">
+              <span aria-hidden="true">✦</span> 3D
+            </span>
+          )}
         </div>
       )}
 

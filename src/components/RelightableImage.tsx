@@ -1,5 +1,6 @@
 import * as React from 'react'
 import { useTheme } from './ThemeProvider'
+import { useTorchStudio } from './TorchStudio'
 import { lightingMaps } from '~/data/lightingMaps'
 import { createRelighter } from '~/utils/relighting'
 
@@ -79,6 +80,14 @@ function RelightingCanvas({
 }) {
   const canvasRef = React.useRef<HTMLCanvasElement>(null)
   const [generation, setGeneration] = React.useState(0)
+  const studio = useTorchStudio()
+  const settings = React.useRef(studio)
+  const requestDraw = React.useRef<() => void>(null)
+
+  React.useEffect(() => {
+    settings.current = studio
+    requestDraw.current?.()
+  }, [studio])
 
   React.useEffect(() => {
     const canvas = canvasRef.current
@@ -99,7 +108,7 @@ function RelightingCanvas({
       if (!frame && renderer && !gl.isContextLost()) frame = requestAnimationFrame(draw)
     }
 
-    const draw = () => {
+    const draw = (time: number) => {
       frame = 0
       if (!renderer || gl.isContextLost()) return
       const rect = surface.getBoundingClientRect()
@@ -111,14 +120,17 @@ function RelightingCanvas({
       if (surface.height !== height) surface.height = height
 
       const pointer = torchPointer
-      const targetX = pointer ? (pointer.x - rect.left) / rect.width : 0.5
-      const targetY = pointer ? (pointer.y - rect.top) / rect.height : 0.5
+      const { preset, view } = settings.current
+      const orbit = preset === 'orbit' && view === 'lit'
+      const phase = time * (2 * Math.PI / 4800)
+      const targetX = orbit ? 0.5 + 0.48 * Math.cos(phase) : pointer ? (pointer.x - rect.left) / rect.width : 0.5
+      const targetY = orbit ? 0.5 + 0.30 * Math.sin(2 * phase) : pointer ? (pointer.y - rect.top) / rect.height : 0.5
       const moving = Math.hypot((targetX - x) * rect.width, (targetY - y) * rect.height) > 0.2
       x = moving ? x + (targetX - x) * 0.2 : targetX
       y = moving ? y + (targetY - y) * 0.2 : targetY
-      renderer.draw(width, height, x, y)
+      renderer.draw(width, height, rect.width, rect.height, x, y, preset, view)
       surface.dataset.ready = ''
-      if (moving) scheduleFrame()
+      if (orbit || (view === 'lit' && moving)) scheduleFrame()
     }
 
     const contextLost = (event: Event) => {
@@ -127,6 +139,7 @@ function RelightingCanvas({
     }
     const contextRestored = () => setGeneration((previous) => previous + 1)
 
+    requestDraw.current = scheduleFrame
     const resize = new ResizeObserver(scheduleFrame)
     resize.observe(image)
     window.addEventListener('pointermove', scheduleFrame, { passive: true })
@@ -148,6 +161,7 @@ function RelightingCanvas({
 
     return () => {
       disposed = true
+      requestDraw.current = null
       cancelAnimationFrame(frame)
       resize.disconnect()
       window.removeEventListener('pointermove', scheduleFrame)

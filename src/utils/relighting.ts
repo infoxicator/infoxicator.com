@@ -1,3 +1,5 @@
+import type { TorchPreset, TorchView } from '~/components/TorchStudio'
+
 const vertexSource = `
 attribute vec2 position;
 varying vec2 screenUV;
@@ -17,29 +19,77 @@ uniform sampler2D depthMap;
 uniform vec2 pointerUV;
 uniform vec2 crop;
 uniform vec2 aspect;
+uniform int neon;
+uniform int view;
+
+const float depthScale = 0.58;
+const float lightHeight = 0.79;
+
+float visibility(vec2 uv, float surfaceHeight, vec2 lightUV, float screenDistance) {
+  vec2 direction = lightUV - uv;
+  // Trace toward the light through the depth field. Keep the trace local and soften
+  // the occlusion threshold with distance to approximate a small area light.
+  float reach = min(0.88, 0.66 / max(screenDistance, 0.02));
+  float occlusion = 0.0;
+  for (int i = 1; i <= 8; i++) {
+    float t = float(i) * reach / 8.0;
+    vec2 sampleUV = uv + direction * t;
+    float heightAlongRay = mix(surfaceHeight, lightHeight, t);
+    float blocker = texture2D(depthMap, sampleUV).r * depthScale;
+    float excess = blocker - heightAlongRay;
+    float inside = step(0.0, sampleUV.x) * step(sampleUV.x, 1.0)
+                 * step(0.0, sampleUV.y) * step(sampleUV.y, 1.0);
+    occlusion = max(occlusion, inside * smoothstep(0.024, 0.079 + t * 0.035, excess));
+  }
+  return 1.0 - occlusion * 0.93;
+}
+
+vec3 illuminate(vec2 uv, float depth, vec3 normal, vec3 albedo, vec2 lamp, vec3 color, float power) {
+  vec2 delta = (lamp - screenUV) * aspect;
+  float distance = length(delta);
+  float cone = 1.0 - smoothstep(0.04, 0.98, distance);
+  if (cone <= 0.0) return vec3(0.0);
+
+  float surfaceHeight = depth * depthScale;
+  vec3 light = normalize(vec3(delta * vec2(1.0, -1.0) * 1.65, lightHeight - surfaceHeight));
+  vec3 halfway = normalize(light + vec3(0.0, 0.0, 1.0));
+  float lambert = max(dot(normal, light), 0.0);
+  float diffuse = pow(lambert, 1.55);
+  float glint = pow(max(dot(normal, halfway), 0.0), 42.0) * smoothstep(0.0, 0.26, lambert);
+  vec2 lightUV = (lamp - 0.5) * crop + 0.5;
+  float shadow = visibility(uv, surfaceHeight, lightUV, distance);
+  return (albedo * diffuse + vec3(glint * 0.62)) * color * (cone * shadow * power);
+}
 
 void main() {
-  // Work in display space for the light, and in image space for texture sampling.
-  vec2 delta = (pointerUV - screenUV) * aspect * vec2(1.0, -1.0);
   vec2 uv = (screenUV - 0.5) * crop + 0.5;
+  if (view == 1) {
+    gl_FragColor = vec4(texture2D(normalMap, uv).rgb, 1.0);
+    return;
+  }
   float depth = texture2D(depthMap, uv).r;
-  vec2 parallax = clamp(delta * vec2(1.0, -1.0), -0.5, 0.5);
-  uv += parallax * crop * (depth - 0.35) * 0.025;
+  if (view == 2) {
+    gl_FragColor = vec4(vec3(depth), 1.0);
+    return;
+  }
 
-  vec3 albedo = texture2D(albedoMap, uv).rgb;
-  vec3 encodedNormal = texture2D(normalMap, uv).rgb * 2.0 - 1.0;
-  vec3 normal = normalize(encodedNormal + vec3(0.0, 0.0, 0.001));
-  vec3 light = normalize(vec3(delta, 0.55 - depth * 0.24));
-  vec3 halfVector = normalize(light + vec3(0.0, 0.0, 1.0));
+  vec2 sway = clamp(pointerUV - 0.5, -0.6, 0.6);
+  uv = clamp(uv + sway * crop * (depth - 0.45) * 0.024, 0.5 - crop * 0.5, 0.5 + crop * 0.5);
+  depth = texture2D(depthMap, uv).r;
+  vec3 albedo = pow(texture2D(albedoMap, uv).rgb, vec3(2.2));
+  vec3 normal = normalize(texture2D(normalMap, uv).rgb * 2.0 - 1.0 + vec3(0.0, 0.0, 0.001));
+  // Cool, low-level fill, expressed in display space before linearizing.
+  vec3 lit = albedo * pow(vec3(0.20, 0.24, 0.31), vec3(2.2));
+  if (neon == 1) {
+    vec2 rim = vec2(1.0 - pointerUV.x, 1.0 - pointerUV.y) + vec2(0.10, 0.12);
+    lit += illuminate(uv, depth, normal, albedo, pointerUV, vec3(0.04, 0.85, 1.0), 1.85);
+    lit += illuminate(uv, depth, normal, albedo, rim, vec3(1.0, 0.035, 0.55), 1.55);
+  } else {
+    lit += illuminate(uv, depth, normal, albedo, pointerUV, vec3(1.0, 0.61, 0.30), 1.9);
+  }
 
-  float diffuse = max(dot(normal, light), 0.0);
-  float specular = pow(max(dot(normal, halfVector), 0.0), 26.0) * diffuse;
-  float beam = 1.0 - smoothstep(0.07, 0.95, length(delta));
-  vec3 tungsten = vec3(1.0, 0.74, 0.46);
-  vec3 linearAlbedo = pow(albedo, vec3(2.2));
-  vec3 lit = linearAlbedo * (vec3(0.23) + tungsten * beam * (0.16 + 1.05 * diffuse));
-  lit += tungsten * beam * specular * 0.15;
-  gl_FragColor = vec4(pow(max(lit, 0.0), vec3(1.0 / 2.2)), 1.0);
+  // Roll off hot highlights while retaining high local contrast.
+  gl_FragColor = vec4(pow(max(lit / (1.0 + 0.45 * lit), 0.0), vec3(1.0 / 2.2)), 1.0);
 }
 `
 
@@ -103,17 +153,24 @@ export function createRelighter(
     const pointer = gl.getUniformLocation(program, 'pointerUV')
     const crop = gl.getUniformLocation(program, 'crop')
     const aspect = gl.getUniformLocation(program, 'aspect')
+    const neon = gl.getUniformLocation(program, 'neon')
+    const viewMode = gl.getUniformLocation(program, 'view')
     const imageAspect = images[0].naturalWidth / images[0].naturalHeight
 
     return {
-      draw(width: number, height: number, x: number, y: number) {
-        const viewportAspect = width / height
-        const shortEdge = Math.min(width, height)
+      draw(
+        width: number, height: number, cssWidth: number, cssHeight: number,
+        x: number, y: number, preset: TorchPreset, view: TorchView
+      ) {
+        const viewportAspect = cssWidth / cssHeight
+        const shortEdge = Math.min(cssWidth, cssHeight)
         const scale = fit === 'cover' ? viewportAspect / imageAspect : 1
         gl.viewport(0, 0, width, height)
         gl.uniform2f(pointer, x, y)
         gl.uniform2f(crop, Math.min(1, scale), Math.min(1, 1 / scale))
-        gl.uniform2f(aspect, width / shortEdge, height / shortEdge)
+        gl.uniform2f(aspect, cssWidth / shortEdge, cssHeight / shortEdge)
+        gl.uniform1i(neon, preset === 'neon' ? 1 : 0)
+        gl.uniform1i(viewMode, view === 'normals' ? 1 : view === 'depth' ? 2 : 0)
         gl.drawArrays(gl.TRIANGLES, 0, 3)
       },
       dispose,
