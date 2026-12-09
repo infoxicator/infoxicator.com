@@ -111,19 +111,69 @@
   visibility: visible;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  [data-theme="torch"] body {
-    background-image: radial-gradient(
-      circle 23rem at var(--torch-x, 50%) var(--torch-y, 35%),
-      #ffb4541c,
-      #ffb45408 42%,
-      transparent
-    );
-    background-attachment: fixed;
-  }
+#theme-switcher-panel {
+  position: relative;
+  z-index: 40;
+}
+
+.torch-beam {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.torch-beam[data-lit] {
+  visibility: visible;
+}
+
+.torch-beam::before,
+.torch-beam::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.torch-beam::before {
+  --torch-aperture: rgb(0 0 0 / var(--torch-center-darkness));
+  --torch-penumbra: rgb(0 0 0 / calc(0.5 + 0.5 * var(--torch-center-darkness)));
+  --torch-rim-mask: linear-gradient(#000, #000);
+  background: rgb(4 5 8 / 58%);
+  mask-image:
+    radial-gradient(circle var(--torch-radius) at var(--torch-x) var(--torch-y),
+      var(--torch-aperture) 12%, var(--torch-penumbra) 56%, #000 100%),
+    var(--torch-rim-mask);
+  mask-composite: intersect;
+}
+
+.torch-beam::after {
+  --torch-rim-glow: linear-gradient(transparent, transparent);
+  background:
+    radial-gradient(circle var(--torch-radius) at var(--torch-x) var(--torch-y),
+      rgb(var(--torch-key) / var(--torch-glow)) 0%, rgb(var(--torch-key) / calc(var(--torch-glow) * 0.64)) 35%,
+      transparent 100%),
+    var(--torch-rim-glow);
+  mix-blend-mode: screen;
+}
+
+.torch-beam[data-neon]::before {
+  --torch-rim-mask: radial-gradient(circle var(--torch-radius) at var(--torch-rim-x) var(--torch-rim-y),
+    var(--torch-aperture) 12%, var(--torch-penumbra) 56%, #000 100%);
+}
+
+.torch-beam[data-neon]::after {
+  --torch-rim-glow: radial-gradient(circle var(--torch-radius) at var(--torch-rim-x) var(--torch-rim-y),
+    rgb(var(--torch-rim) / var(--torch-glow)) 0%, rgb(var(--torch-rim) / calc(var(--torch-glow) * 0.64)) 35%,
+    transparent 100%);
+}
+
+body:has(:is(header, main, footer) :focus-visible) .torch-beam {
+  visibility: hidden;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .torch-beam,
   .torch-motion-hint,
   .relightable-image-canvas[data-ready] {
     display: none;

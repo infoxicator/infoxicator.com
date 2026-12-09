@@ -1,5 +1,6 @@
 import * as React from 'react'
 import { useTheme } from './ThemeProvider'
+import { connectTorchBeam, updateTorchSettings } from '~/utils/relighting'
 
 const presets = [
   { id: 'tungsten', label: 'Tungsten' },
@@ -27,8 +28,20 @@ export interface TorchSettings {
 const defaults: TorchSettings = { preset: 'tungsten', view: 'lit', intensity: 1, specular: 0.55 }
 const StudioContext = React.createContext(defaults)
 
-export function useTorchStudio() {
-  return React.useContext(StudioContext)
+export function TorchBeam() {
+  const { theme } = useTheme()
+  const settings = React.useContext(StudioContext)
+  const beam = React.useRef<HTMLDivElement>(null)
+
+  React.useEffect(() => {
+    if (beam.current) return connectTorchBeam(beam.current)
+  }, [theme])
+
+  React.useEffect(() => {
+    updateTorchSettings(settings)
+  }, [settings])
+
+  return theme === 'torch' ? <div ref={beam} className="torch-beam" aria-hidden="true" /> : null
 }
 
 export function TorchStudioProvider({ children }: { children: React.ReactNode }) {
