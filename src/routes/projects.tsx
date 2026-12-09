@@ -370,8 +370,8 @@ function ProjectsPage() {
 
       {/* All Projects Grid */}
       <section className="grid md:grid-cols-2 gap-6">
-        {projects.map((project) => (
-          <ProjectCard key={project.id} project={project} torch={torch} />
+        {projects.map((project, index) => (
+          <ProjectCard key={project.id} project={project} torch={torch} priority={index < 4} />
         ))}
       </section>
 
@@ -418,7 +418,7 @@ function ProjectsPage() {
   )
 }
 
-function ProjectCard({ project, torch }: { project: Project; torch: boolean }) {
+function ProjectCard({ project, torch, priority }: { project: Project; torch: boolean; priority: boolean }) {
   const relit = torch && project.image && lightingMaps[project.image]
   // Primary link: prefer link, fallback to x, then youtube
   const primaryUrl = project.link || project.x || project.youtube
@@ -432,6 +432,8 @@ function ProjectCard({ project, torch }: { project: Project; torch: boolean }) {
             fit="cover"
             src={project.image}
             alt={project.title}
+            loading={priority ? 'eager' : 'lazy'}
+            fetchPriority={priority ? 'high' : undefined}
             className={relit ? 'w-full h-full' : 'w-full h-full transition-transform duration-500 group-hover:scale-105'}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg-secondary)] to-transparent opacity-0 group-hover:opacity-60 transition-opacity torch-image-shade" />

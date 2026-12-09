@@ -92,6 +92,21 @@
   display: block;
 }
 
+/* Keep static unlit images concealed in Torch Mode until WebGL relighting is ready
+   so cards never flash bright-then-dark while maps stream in. */
+[data-theme="torch"] .relightable-image {
+  background-color: #0b0a09;
+}
+
+[data-theme="torch"] .relightable-image > img {
+  opacity: 0;
+  transition: opacity 0.2s ease-out;
+}
+
+[data-theme="torch"] .relightable-image:has(canvas[data-fallback]) > img {
+  opacity: 1;
+}
+
 .relightable-image-cover {
   width: 100%;
   height: 100%;
@@ -103,12 +118,27 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.18s ease-out;
   pointer-events: none;
 }
 
 .relightable-image-canvas[data-ready] {
-  visibility: visible;
+  opacity: 1;
+}
+
+.torch-hint-mobile {
+  display: none;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .torch-hint-desktop {
+    display: none;
+  }
+
+  .torch-hint-mobile {
+    display: inline;
+  }
 }
 
 #theme-switcher-panel {
@@ -177,6 +207,10 @@ body:has(:is(header, main, footer) :focus-visible) .torch-beam {
   .torch-motion-hint,
   .relightable-image-canvas[data-ready] {
     display: none;
+  }
+
+  [data-theme="torch"] .relightable-image > img {
+    opacity: 1;
   }
 }
 

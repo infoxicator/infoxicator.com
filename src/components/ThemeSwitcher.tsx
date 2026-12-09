@@ -180,7 +180,12 @@ export function ThemeSwitcherPanel() {
 export function TorchHint() {
   const { theme, setTheme } = useTheme()
   if (theme === 'torch') {
-    return <span className="torch-motion-hint text-xs text-muted">Move your pointer to light up the page.</span>
+    return (
+      <span className="torch-motion-hint text-xs text-muted">
+        <span className="torch-hint-desktop">Move your pointer to light up the page.</span>
+        <span className="torch-hint-mobile">Scroll to light up the page under the centered torch.</span>
+      </span>
+    )
   }
   return (
     <button

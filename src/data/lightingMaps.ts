@@ -23,14 +23,14 @@ export const lightingMaps: Partial<Record<string, LightingMap>> = {
   "/images/projects/vercel-board-bots.jpg": {
     "normal": "/images/lighting-maps/vercel-board-bots_normal.jpg",
     "depth": "/images/lighting-maps/vercel-board-bots_depth.jpg",
-    "width": 1920,
-    "height": 1158
+    "width": 1280,
+    "height": 772
   },
   "/images/projects/drawlings-3d.jpg": {
     "normal": "/images/lighting-maps/drawlings-3d_normal.jpg",
     "depth": "/images/lighting-maps/drawlings-3d_depth.jpg",
-    "width": 1344,
-    "height": 756
+    "width": 1280,
+    "height": 720
   },
   "/images/projects/multi-agent-mcp-events.jpg": {
     "normal": "/images/lighting-maps/multi-agent-mcp-events_normal.jpg",
@@ -41,26 +41,26 @@ export const lightingMaps: Partial<Record<string, LightingMap>> = {
   "/images/projects/postman-mcp-events.jpg": {
     "normal": "/images/lighting-maps/postman-mcp-events_normal.jpg",
     "depth": "/images/lighting-maps/postman-mcp-events_depth.jpg",
-    "width": 1920,
-    "height": 1080
+    "width": 1280,
+    "height": 720
   },
   "/images/projects/t3code-grokbot-mcp-events.jpg": {
     "normal": "/images/lighting-maps/t3code-grokbot-mcp-events_normal.jpg",
     "depth": "/images/lighting-maps/t3code-grokbot-mcp-events_depth.jpg",
-    "width": 1920,
-    "height": 1080
+    "width": 1280,
+    "height": 720
   },
   "/images/projects/mcp-expansions-birthday.jpg": {
     "normal": "/images/lighting-maps/mcp-expansions-birthday_normal.jpg",
     "depth": "/images/lighting-maps/mcp-expansions-birthday_depth.jpg",
-    "width": 1920,
-    "height": 1080
+    "width": 1280,
+    "height": 720
   },
   "/images/projects/f1-race-engineer.jpg": {
     "normal": "/images/lighting-maps/f1-race-engineer_normal.jpg",
     "depth": "/images/lighting-maps/f1-race-engineer_depth.jpg",
-    "width": 1920,
-    "height": 1080
+    "width": 1280,
+    "height": 720
   },
   "/images/projects/pong-luna-vs-jev.jpg": {
     "normal": "/images/lighting-maps/pong-luna-vs-jev_normal.jpg",
@@ -71,8 +71,8 @@ export const lightingMaps: Partial<Record<string, LightingMap>> = {
   "/images/projects/postman-mcp-cli-scripts.jpg": {
     "normal": "/images/lighting-maps/postman-mcp-cli-scripts_normal.jpg",
     "depth": "/images/lighting-maps/postman-mcp-cli-scripts_depth.jpg",
-    "width": 1824,
-    "height": 1080
+    "width": 1280,
+    "height": 758
   },
   "/images/projects/doom-in-slack.jpg": {
     "normal": "/images/lighting-maps/doom-in-slack_normal.jpg",
@@ -83,14 +83,14 @@ export const lightingMaps: Partial<Record<string, LightingMap>> = {
   "/images/projects/chatgpt-apps-postman.png": {
     "normal": "/images/lighting-maps/chatgpt-apps-postman_normal.jpg",
     "depth": "/images/lighting-maps/chatgpt-apps-postman_depth.jpg",
-    "width": 3836,
-    "height": 2020
+    "width": 1280,
+    "height": 674
   },
   "/images/projects/mcp-ui-postman.jpeg": {
     "normal": "/images/lighting-maps/mcp-ui-postman_normal.jpg",
     "depth": "/images/lighting-maps/mcp-ui-postman_depth.jpg",
-    "width": 2048,
-    "height": 1536
+    "width": 1280,
+    "height": 960
   },
   "/images/posts/side-projects-i-dont-have-time/mcp-ui-shop.jpeg": {
     "normal": "/images/lighting-maps/mcp-ui-shop_normal.jpg",
@@ -101,38 +101,38 @@ export const lightingMaps: Partial<Record<string, LightingMap>> = {
   "/images/posts/side-projects-i-dont-have-time/adventures-of-fluffy.jpeg": {
     "normal": "/images/lighting-maps/adventures-of-fluffy_normal.jpg",
     "depth": "/images/lighting-maps/adventures-of-fluffy_depth.jpg",
-    "width": 2000,
-    "height": 1545
+    "width": 1280,
+    "height": 989
   },
   "/images/posts/side-projects-i-dont-have-time/city-quest-thumb.png": {
     "normal": "/images/lighting-maps/city-quest-thumb_normal.jpg",
     "depth": "/images/lighting-maps/city-quest-thumb_depth.jpg",
-    "width": 2242,
-    "height": 1242
+    "width": 1280,
+    "height": 709
   },
   "/images/posts/side-projects-i-dont-have-time/sterling-postman.png": {
     "normal": "/images/lighting-maps/sterling-postman_normal.jpg",
     "depth": "/images/lighting-maps/sterling-postman_depth.jpg",
-    "width": 900,
-    "height": 1386
+    "width": 831,
+    "height": 1280
   },
   "/images/posts/side-projects-i-dont-have-time/chatgpt-app-t-shirt.png": {
     "normal": "/images/lighting-maps/chatgpt-app-t-shirt_normal.jpg",
     "depth": "/images/lighting-maps/chatgpt-app-t-shirt_depth.jpg",
-    "width": 2296,
-    "height": 1258
+    "width": 1280,
+    "height": 701
   },
   "/images/posts/side-projects-i-dont-have-time/tbpn-tobin.png": {
     "normal": "/images/lighting-maps/tbpn-tobin_normal.jpg",
     "depth": "/images/lighting-maps/tbpn-tobin_depth.jpg",
-    "width": 1306,
-    "height": 1204
+    "width": 1280,
+    "height": 1180
   },
   "/images/posts/side-projects-i-dont-have-time/weather-agent.jpeg": {
     "normal": "/images/lighting-maps/weather-agent_normal.jpg",
     "depth": "/images/lighting-maps/weather-agent_depth.jpg",
-    "width": 2988,
-    "height": 1796
+    "width": 1280,
+    "height": 769
   },
   "/images/projects/postman-performance.jpeg": {
     "normal": "/images/lighting-maps/postman-performance_normal.jpg",

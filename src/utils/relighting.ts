@@ -111,6 +111,7 @@ void main() {
 `
 
 export const reducedMotionQuery = '(prefers-reduced-motion: reduce)'
+const coarsePointerQuery = '(hover: none), (pointer: coarse)'
 
 type Point = { x: number; y: number }
 type Color = [number, number, number]
@@ -187,7 +188,8 @@ function createRelighter(gl: WebGLRenderingContext) {
     samplers.forEach((sampler, index) => gl.uniform1i(sampler, index))
     gl.uniform3f(uniforms.rimColor, ...linearRim)
 
-    const maxTextureEdge = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), 1536)
+    const isCoarse = typeof window !== 'undefined' && window.matchMedia(coarsePointerQuery).matches
+    const maxTextureEdge = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), isCoarse ? 768 : 1024)
     const staging = document.createElement('canvas')
     const stagingContext = staging.getContext('2d')
 
@@ -261,12 +263,13 @@ function createRelighter(gl: WebGLRenderingContext) {
 
 const textureCache = new Map<string, TextureSet>()
 const surfaces = new Set<Surface>()
-const maxIdleSets = 4
+const maxIdleSets = 16
 let resizeObserver: ResizeObserver | undefined
 let beam: HTMLDivElement | undefined
 let settings: TorchSettings | undefined
 let pointer: Point | undefined
 let motion: MediaQueryList | undefined
+let coarsePointer: MediaQueryList | undefined
 let frame = 0
 
 // Fast Refresh can replace this dependency without running its dispose hook.
@@ -278,8 +281,13 @@ let gl: WebGLRenderingContext | null | undefined
 let renderer: ReturnType<typeof createRelighter> | undefined
 let rendererFailed = false
 
-async function loadImage(src: string) {
+async function loadImage(src: string, existing?: HTMLImageElement | null) {
+  if (existing && existing.complete && existing.naturalWidth > 0) {
+    await existing.decode().catch(() => undefined)
+    return existing
+  }
   const image = new Image()
+  image.decoding = 'async'
   await new Promise<void>((resolve, reject) => {
     image.onload = () => resolve()
     image.onerror = () => reject(new Error(`Could not load ${src}`))
@@ -291,25 +299,37 @@ async function loadImage(src: string) {
 }
 
 export function registerRelightSurface(
-  canvas: HTMLCanvasElement, source: string, maps: { normal: string; depth: string }, fit?: 'cover'
+  canvas: HTMLCanvasElement,
+  source: string,
+  maps: { normal: string; depth: string },
+  fit?: 'cover',
+  sourceImage?: HTMLImageElement | null,
 ) {
   const context = canvas.getContext('2d', { alpha: false })
-  if (!context) return
+  if (!context) {
+    canvas.dataset.fallback = ''
+    return
+  }
 
   const key = JSON.stringify([source, maps.normal, maps.depth])
   let entry = textureCache.get(key)
   if (!entry) {
     const pending: TextureSet = { users: 0 }
     entry = pending
-    void Promise.all([loadImage(source), loadImage(maps.normal), loadImage(maps.depth)])
+    void Promise.all([loadImage(source, sourceImage), loadImage(maps.normal), loadImage(maps.depth)])
       .then((images) => {
         pending.images = images
         scheduleFrame()
       })
       .catch(() => {
         pending.images = null
+        for (const s of surfaces) {
+          if (s.entry === pending) s.context.canvas.dataset.fallback = ''
+        }
         if (!pending.users && textureCache.get(key) === pending) textureCache.delete(key)
       })
+  } else if (entry.images === null || entry.textures === null) {
+    canvas.dataset.fallback = ''
   }
   textureCache.delete(key)
   textureCache.set(key, entry)
@@ -325,6 +345,7 @@ export function registerRelightSurface(
     resizeObserver?.unobserve(canvas)
     surfaces.delete(surface)
     delete canvas.dataset.ready
+    delete canvas.dataset.fallback
     entry.users--
     if (!entry.users && (entry.images === null || entry.textures === null)) {
       textureCache.delete(key)
@@ -384,9 +405,10 @@ export function updateTorchSettings(next: TorchSettings) {
 export function connectTorchBeam(element: HTMLDivElement) {
   beam = element
   motion = window.matchMedia(reducedMotionQuery)
+  coarsePointer = window.matchMedia(coarsePointerQuery)
 
   const move = (event: PointerEvent) => {
-    if (motion?.matches || (event.type === 'pointermove' && event.pointerType === 'touch')) return
+    if (motion?.matches || event.pointerType === 'touch' || coarsePointer?.matches) return
     pointer = { x: event.clientX, y: event.clientY }
     scheduleFrame()
   }
@@ -409,6 +431,7 @@ export function connectTorchBeam(element: HTMLDivElement) {
   window.addEventListener('resize', scheduleFrame)
   window.addEventListener('scroll', scheduleFrame, { capture: true, passive: true })
   motion.addEventListener('change', updateMotion)
+  coarsePointer.addEventListener('change', reset)
   scheduleFrame()
 
   return () => {
@@ -419,9 +442,10 @@ export function connectTorchBeam(element: HTMLDivElement) {
     window.removeEventListener('resize', scheduleFrame)
     window.removeEventListener('scroll', scheduleFrame, true)
     motion?.removeEventListener('change', updateMotion)
+    coarsePointer?.removeEventListener('change', reset)
     cancelAnimationFrame(frame)
     frame = 0
-    beam = motion = pointer = undefined
+    beam = motion = coarsePointer = pointer = undefined
   }
 }
 
@@ -435,14 +459,20 @@ function drawFrame(time: number) {
 
   const width = document.documentElement.clientWidth
   const height = window.innerHeight
-  const radius = Math.max(240, Math.min(500, Math.min(width, height) * 0.56))
+  const isMobile = Boolean(coarsePointer?.matches)
+  const radius = isMobile
+    ? Math.max(210, Math.min(340, Math.min(width, height) * 0.62))
+    : Math.max(240, Math.min(500, Math.min(width, height) * 0.56))
   const orbit = settings.preset === 'orbit' && settings.view === 'lit'
   const phase = time * (2 * Math.PI / 4800)
+  const center = { x: width * 0.5, y: height * 0.5 }
   const primary = orbit
     ? { x: width * (0.5 + 0.28 * Math.cos(phase)), y: height * (0.5 + 0.29 * Math.sin(phase)) }
-    : pointer ?? { x: width * 0.5, y: height * 0.38 }
+    : isMobile
+      ? center
+      : pointer ?? center
   const rim = { x: width - primary.x, y: height - primary.y }
-  const visible = [...surfaces]
+  const ready = [...surfaces]
     .filter(({ entry }) => entry.images && entry.textures !== null)
     .map((surface) => ({ surface, rect: surface.context.canvas.getBoundingClientRect() }))
 
@@ -459,16 +489,33 @@ function drawFrame(time: number) {
   style.setProperty('--torch-key', keyColors[settings.preset].join(' '))
   style.setProperty('--torch-rim', rimColor.join(' '))
 
-  const shared = visible.length ? getRenderer() : undefined
+  const shared = ready.length ? getRenderer() : undefined
+  let hasMoreWarmup = false
   if (shared && webglCanvas) {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2)
-    for (const { surface, rect } of visible) {
+    const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2)
+    let offscreenWarmed = 0
+    for (const { surface, rect } of ready) {
       const { context, entry } = surface
       if (!rect.width || !rect.height || !entry.images || gl?.isContextLost()) continue
-      entry.textures ??= shared.upload(entry.images)
-      if (!entry.textures) continue
-
       const { canvas } = context
+      const inView = rect.bottom >= -60 && rect.top <= height + 60 && rect.right >= -60 && rect.left <= width + 60
+      if (!inView) {
+        // Pre-warm off-screen surfaces one per frame so they are already relit
+        // before entering the viewport, without blocking scroll frames.
+        if (canvas.dataset.ready !== undefined) continue
+        if (offscreenWarmed >= 1) {
+          hasMoreWarmup = true
+          continue
+        }
+        offscreenWarmed++
+      }
+
+      entry.textures ??= shared.upload(entry.images)
+      if (!entry.textures) {
+        canvas.dataset.fallback = ''
+        continue
+      }
+
       const pixelWidth = Math.max(1, Math.round(rect.width * dpr))
       const pixelHeight = Math.max(1, Math.round(rect.height * dpr))
       if (canvas.width !== pixelWidth) canvas.width = pixelWidth
@@ -482,8 +529,12 @@ function drawFrame(time: number) {
       context.drawImage(webglCanvas, 0, 0, pixelWidth, pixelHeight, 0, 0, pixelWidth, pixelHeight)
       canvas.dataset.ready = ''
     }
+  } else if (rendererFailed) {
+    for (const { surface } of ready) {
+      surface.context.canvas.dataset.fallback = ''
+    }
   }
-  if (orbit) scheduleFrame()
+  if (orbit || hasMoreWarmup) scheduleFrame()
 }
 
 function releaseRenderer() {

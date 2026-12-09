@@ -154,11 +154,12 @@ for (const src of sources) {
         input ??= execFileSync('magick', [sourcePath, '-auto-orient', '-resize', '1536x1536>', '-strip', 'jpeg:-'])
         console.log(`Generating ${url}`)
         const bytes = await generate(input, prompts[kind])
-        // Sample all maps in the source frame, regardless of Gemini's output resolution.
-        execFileSync('magick', [
-          '-', '-auto-orient', '-resize', `${width}x${height}!`, '-strip', '-sampling-factor', '4:4:4',
-          '-quality', '91', `jpeg:${temp}`,
-        ], { input: bytes })
+        // Cap lighting maps at 960px on the longest edge (still >2x retina on cards)
+        // while keeping exact source framing so downloads stay tiny and fast.
+        const mapArgs = kind === 'depth'
+          ? ['-', '-auto-orient', '-resize', `${width}x${height}!`, '-resize', '960x960>', '-colorspace', 'gray', '-strip', '-quality', '80', `jpeg:${temp}`]
+          : ['-', '-auto-orient', '-resize', `${width}x${height}!`, '-resize', '960x960>', '-strip', '-sampling-factor', '4:4:4', '-quality', '82', `jpeg:${temp}`]
+        execFileSync('magick', mapArgs, { input: bytes })
       }
       renameSync(temp, dest)
     } finally {
