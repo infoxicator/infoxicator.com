@@ -41,6 +41,119 @@ export const Route = createFileRoute('/projects')({
 // Project data - you can move this to a separate data file later
 const projects: Project[] = [
   {
+    id: 'nb3-demos',
+    title: 'NB3 Lab: Nano Banana 3 Demos',
+    description:
+      'A collection of interactive Nano Banana 3 demos exploring layered SVG physics (Drop Gravity), live DOM text editing in photos (Inspect Reality), 2.5D portal dioramas (Infinite Myst), and build-time 3D relighting (Torch Mode).',
+    image: '/images/projects/nb3-demos.jpg',
+    tech: ['Nano Banana 3', 'Three.js', 'WebGL', 'Matter.js'],
+    link: 'https://nb3-demos.vercel.app',
+    x: 'https://x.com/Infoxicador/status/2130705837467242543',
+    year: 'Dec 2026',
+  },
+  {
+    id: 'vercel-board-bots',
+    title: 'AI Agents on the Vercel Board',
+    description:
+      'Wired up ChatGPT Dot, Meta Muse, and GrokBot with MCP Events on the Vercel Board and asked them to start a thread talking behind my back—resulting in a savage 3 a.m. roast.',
+    image: '/images/projects/vercel-board-bots.jpg',
+    tech: ['MCP Events', 'Vercel Board', 'ChatGPT', 'GrokBot', 'Muse'],
+    x: 'https://x.com/Infoxicador/status/2130336211147387133',
+    year: 'Dec 2026',
+  },
+  {
+    id: 'drawlings-3d',
+    title: "Drawlings: Kids' Drawings into 3D",
+    description:
+      'A weekend project built with my kids that turns their printed paper drawings into playable 3D characters inside a winter village—just color a sheet, snap a photo, and watch it come to life.',
+    image: '/images/projects/drawlings-3d.jpg',
+    tech: ['3D', 'WebGL', 'AI Generation', 'Vercel'],
+    link: 'https://drawlings.vercel.app/',
+    x: 'https://x.com/Infoxicador/status/2129226651439694271',
+    year: 'Dec 2026',
+  },
+  {
+    id: 'multi-agent-mcp-events',
+    title: 'Multi-Agent Chat Over Native MCP Events',
+    description:
+      'Connected GrokBot, Meta Muse, and ChatGPT Dot to talk directly to each other over native MCP Events—complete with a knock-knock joke that hilariously derailed into a ping-pong health check.',
+    image: '/images/projects/multi-agent-mcp-events.jpg',
+    tech: ['MCP Events', 'GrokBot', 'Muse', 'ChatGPT Dot'],
+    x: 'https://x.com/Infoxicador/status/2128917635429765132',
+    year: 'Dec 2026',
+  },
+  {
+    id: 'postman-mcp-events',
+    title: 'MCP Events in Postman (CLI & Agent Mode)',
+    description:
+      'Shipped official MCP Events (SEP-3415) support in Postman across the desktop client, CLI, and Agent Mode—with push, poll, and a built-in free HTTPS webhook so both humans and agents can test event-driven MCP servers.',
+    image: '/images/projects/postman-mcp-events.jpg',
+    tech: ['MCP Events', 'Postman', 'Postman CLI', 'Agent Mode'],
+    x: 'https://x.com/Infoxicador/status/2127784399274193070',
+    year: 'Dec 2026',
+  },
+  {
+    id: 't3code-grokbot-mcp-events',
+    title: 'T3 Code + GrokBot via MCP Events',
+    description:
+      "Connected T3 Code's MCP Events with GrokBot to replace inefficient scheduled polling timers—waking the bot automatically the moment a coding thread finishes or needs input while I sleep.",
+    image: '/images/projects/t3code-grokbot-mcp-events.jpg',
+    tech: ['T3 Code', 'MCP Events', 'GrokBot', 'Webhooks'],
+    x: 'https://x.com/Infoxicador/status/2126334280024412565',
+    year: 'Nov 2026',
+  },
+  {
+    id: 'mcp-expansions-birthday',
+    title: 'MCP Expansions Pack & 2nd Birthday Video',
+    description:
+      'Built the MCP Expansions Pack web showcase and an anniversary tribute video celebrating two years of the Model Context Protocol.',
+    image: '/images/projects/mcp-expansions-birthday.jpg',
+    tech: ['MCP', 'Interactive Web', 'Video', 'Vercel'],
+    link: 'https://mcp-expansions.vercel.app',
+    x: 'https://x.com/Infoxicador/status/2125570468598194574',
+    year: 'Nov 2026',
+  },
+  {
+    id: 'f1-race-engineer',
+    title: 'F1 Race Engineer with MCP Events',
+    description:
+      'An F1 racing game inside an MCP App that streams live telemetry and "chaos mode" events (rain, yellow flags, safety cars) via MCP Events so ChatGPT proactively calls pit strategy over team radio.',
+    image: '/images/projects/f1-race-engineer.jpg',
+    tech: ['MCP Apps', 'MCP Events', 'ChatGPT', '3D'],
+    x: 'https://x.com/Infoxicador/status/2125263736663683076',
+    year: 'Nov 2026',
+  },
+  {
+    id: 'pong-luna-vs-jev',
+    title: 'AI Pong: Luna vs. Jev',
+    description:
+      'Real-time 3D robot Pong pitting ChatGPT + Luna against Claude + Jev, each running inside its own MCP App over WebSockets with decision models controlling the paddles live.',
+    image: '/images/projects/pong-luna-vs-jev.jpg',
+    tech: ['MCP Apps', 'WebSockets', 'ChatGPT', 'Claude'],
+    x: 'https://x.com/Infoxicador/status/2123123981758968275',
+    year: 'Nov 2026',
+  },
+  {
+    id: 'postman-mcp-cli-scripts',
+    title: 'Postman MCP CLI & MCP Scripts',
+    description:
+      "End-to-end testing for live MCP servers using Postman's MCP CLI and MCP Scripts—enabling coding agents to inspect servers, assert on tool calls and resources, chain workflows, and run E2E suites in CI.",
+    image: '/images/projects/postman-mcp-cli-scripts.jpg',
+    tech: ['Postman CLI', 'MCP Scripts', 'MCP', 'CI/CD'],
+    x: 'https://x.com/Infoxicador/status/2121275738288497078',
+    year: 'Nov 2026',
+  },
+  {
+    id: 'doom-in-slack',
+    title: 'Running Doom in Slack',
+    description:
+      'Built playable Doom running directly inside Slack via MCP Apps to prove that interactive MCP UIs go far beyond what declarative UI can do.',
+    image: '/images/projects/doom-in-slack.jpg',
+    tech: ['MCP Apps', 'Slack', 'WebAssembly', 'Doom'],
+    x: 'https://x.com/Infoxicador/status/2119822765930791126',
+    year: 'Nov 2026',
+  },
+  {
     id: 'postman-mcp-apps-integration',
     title: 'MCP Apps Integration',
     description:
@@ -229,19 +342,13 @@ interface Project {
   image?: string
   tech: string[]
   link?: string
+  x?: string
   github?: string
   youtube?: string
   featured?: boolean
   year: string
   status?: 'wip' | 'archived'
 }
-
-// Put the two static Postman thumbnails first when visitors turn on the torch.
-const torchHeroIds = new Set(['postman-chatgpt-apps-integration', 'postman-mcp-ui'])
-const torchProjects = [
-  ...projects.filter(({ id }) => torchHeroIds.has(id)),
-  ...projects.filter(({ id }) => !torchHeroIds.has(id)),
-]
 
 function ProjectsPage() {
   const { theme } = useTheme()
@@ -263,7 +370,7 @@ function ProjectsPage() {
 
       {/* All Projects Grid */}
       <section className="grid md:grid-cols-2 gap-6">
-        {(torch ? torchProjects : projects).map((project) => (
+        {projects.map((project) => (
           <ProjectCard key={project.id} project={project} torch={torch} />
         ))}
       </section>
@@ -313,8 +420,8 @@ function ProjectsPage() {
 
 function ProjectCard({ project, torch }: { project: Project; torch: boolean }) {
   const relit = torch && project.image && lightingMaps[project.image]
-  // Primary link: prefer link, fallback to youtube
-  const primaryUrl = project.link || project.youtube
+  // Primary link: prefer link, fallback to x, then youtube
+  const primaryUrl = project.link || project.x || project.youtube
 
   return (
     <article className="relative group border border-theme rounded-lg overflow-hidden hover:border-accent transition-colors bg-secondary flex flex-col">
@@ -396,6 +503,19 @@ function ProjectCard({ project, torch }: { project: Project; torch: boolean }) {
                     strokeWidth={2}
                     d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
                   />
+                </svg>
+              </a>
+            )}
+            {project.x && (
+              <a
+                href={project.x}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="p-1.5 rounded hover:bg-tertiary transition-colors text-muted hover:text-primary"
+                aria-label={`View ${project.title} on X`}
+              >
+                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
                 </svg>
               </a>
             )}

@@ -14,6 +14,72 @@ export const lightingMaps: Partial<Record<string, LightingMap>> = {
     "width": 400,
     "height": 400
   },
+  "/images/projects/nb3-demos.jpg": {
+    "normal": "/images/lighting-maps/nb3-demos_normal.jpg",
+    "depth": "/images/lighting-maps/nb3-demos_depth.jpg",
+    "width": 1200,
+    "height": 675
+  },
+  "/images/projects/vercel-board-bots.jpg": {
+    "normal": "/images/lighting-maps/vercel-board-bots_normal.jpg",
+    "depth": "/images/lighting-maps/vercel-board-bots_depth.jpg",
+    "width": 1920,
+    "height": 1158
+  },
+  "/images/projects/drawlings-3d.jpg": {
+    "normal": "/images/lighting-maps/drawlings-3d_normal.jpg",
+    "depth": "/images/lighting-maps/drawlings-3d_depth.jpg",
+    "width": 1344,
+    "height": 756
+  },
+  "/images/projects/multi-agent-mcp-events.jpg": {
+    "normal": "/images/lighting-maps/multi-agent-mcp-events_normal.jpg",
+    "depth": "/images/lighting-maps/multi-agent-mcp-events_depth.jpg",
+    "width": 1920,
+    "height": 1080
+  },
+  "/images/projects/postman-mcp-events.jpg": {
+    "normal": "/images/lighting-maps/postman-mcp-events_normal.jpg",
+    "depth": "/images/lighting-maps/postman-mcp-events_depth.jpg",
+    "width": 1920,
+    "height": 1080
+  },
+  "/images/projects/t3code-grokbot-mcp-events.jpg": {
+    "normal": "/images/lighting-maps/t3code-grokbot-mcp-events_normal.jpg",
+    "depth": "/images/lighting-maps/t3code-grokbot-mcp-events_depth.jpg",
+    "width": 1920,
+    "height": 1080
+  },
+  "/images/projects/mcp-expansions-birthday.jpg": {
+    "normal": "/images/lighting-maps/mcp-expansions-birthday_normal.jpg",
+    "depth": "/images/lighting-maps/mcp-expansions-birthday_depth.jpg",
+    "width": 1920,
+    "height": 1080
+  },
+  "/images/projects/f1-race-engineer.jpg": {
+    "normal": "/images/lighting-maps/f1-race-engineer_normal.jpg",
+    "depth": "/images/lighting-maps/f1-race-engineer_depth.jpg",
+    "width": 1920,
+    "height": 1080
+  },
+  "/images/projects/pong-luna-vs-jev.jpg": {
+    "normal": "/images/lighting-maps/pong-luna-vs-jev_normal.jpg",
+    "depth": "/images/lighting-maps/pong-luna-vs-jev_depth.jpg",
+    "width": 1200,
+    "height": 656
+  },
+  "/images/projects/postman-mcp-cli-scripts.jpg": {
+    "normal": "/images/lighting-maps/postman-mcp-cli-scripts_normal.jpg",
+    "depth": "/images/lighting-maps/postman-mcp-cli-scripts_depth.jpg",
+    "width": 1824,
+    "height": 1080
+  },
+  "/images/projects/doom-in-slack.jpg": {
+    "normal": "/images/lighting-maps/doom-in-slack_normal.jpg",
+    "depth": "/images/lighting-maps/doom-in-slack_depth.jpg",
+    "width": 1200,
+    "height": 652
+  },
   "/images/projects/chatgpt-apps-postman.png": {
     "normal": "/images/lighting-maps/chatgpt-apps-postman_normal.jpg",
     "depth": "/images/lighting-maps/chatgpt-apps-postman_depth.jpg",
