@@ -65,9 +65,9 @@
 
 [data-theme="torch"] {
   color-scheme: dark;
-  --bg-primary: #100e0c;
-  --bg-secondary: #1a1511;
-  --bg-tertiary: #261e17;
+  --bg-primary: #090807;
+  --bg-secondary: #13100d;
+  --bg-tertiary: #221a13;
   --text-primary: #fff3e4;
   --text-secondary: #decbb7;
   --text-muted: #ad9884;
@@ -114,8 +114,9 @@
 @media (prefers-reduced-motion: no-preference) {
   [data-theme="torch"] body {
     background-image: radial-gradient(
-      circle 32rem at var(--torch-x, 50%) var(--torch-y, 35%),
-      #ffb45415,
+      circle 23rem at var(--torch-x, 50%) var(--torch-y, 35%),
+      #ffb4541c,
+      #ffb45408 42%,
       transparent
     );
     background-attachment: fixed;

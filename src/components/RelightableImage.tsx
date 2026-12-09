@@ -174,6 +174,11 @@ function RelightingCanvas({
       surface.removeEventListener('webglcontextrestored', contextRestored)
       delete surface.dataset.ready
       renderer?.dispose()
+      // Browsers can retain detached contexts until GC. Release the context as
+      // cards leave view, without touching a canvas whose effect is restarting.
+      if (!surface.isConnected && !gl.isContextLost()) {
+        gl.getExtension('WEBGL_lose_context')?.loseContext()
+      }
     }
   }, [fit, generation, imageRef, maps])
 

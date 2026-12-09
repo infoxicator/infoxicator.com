@@ -53,7 +53,8 @@ float visibility(vec2 uv, float surfaceHeight, vec2 lightUV, float screenDistanc
 vec3 illuminate(vec2 uv, float depth, vec3 normal, vec3 albedo, vec2 lamp, vec3 color, float power) {
   vec2 delta = (lamp - screenUV) * aspect;
   float distance = length(delta);
-  float cone = 1.0 - smoothstep(0.04, 0.98, distance);
+  float cone = 1.0 - smoothstep(0.12, 0.78, distance);
+  float hotspot = 1.0 - smoothstep(0.0, 0.32, distance);
   if (cone <= 0.0) return vec3(0.0);
 
   float surfaceHeight = depth * depthScale;
@@ -66,7 +67,7 @@ vec3 illuminate(vec2 uv, float depth, vec3 normal, vec3 albedo, vec2 lamp, vec3 
   float shadow = visibility(uv, surfaceHeight, lightUV, distance);
   vec3 reflection = mix(color, vec3(1.0, 0.95, 0.88), 0.24);
   return (albedo * diffuse * color + glint * (portrait ? 0.48 : 0.62) * specular * reflection)
-       * (cone * shadow * power * intensity);
+       * (cone * (1.0 + 0.36 * hotspot) * shadow * power * intensity);
 }
 
 void main() {
@@ -87,7 +88,8 @@ void main() {
   vec3 albedo = pow(texture2D(albedoMap, uv).rgb, vec3(2.2));
   vec3 normal = normalize(texture2D(normalMap, uv).rgb * 2.0 - 1.0 + vec3(0.0, 0.0, 0.001));
   // Cool, low-level fill, expressed in display space before linearizing.
-  vec3 fill = preset == 2 ? vec3(0.18, 0.20, 0.34) : vec3(0.20, 0.24, 0.31);
+  vec3 fill = preset == 2 ? vec3(0.10, 0.12, 0.23) : vec3(0.12, 0.15, 0.21);
+  if (portrait) fill = mix(fill, vec3(0.20, 0.23, 0.29), 0.55);
   vec3 lit = albedo * pow(fill, vec3(2.2));
   if (preset == 1) {
     vec2 rim = vec2(1.0 - pointerUV.x, 1.0 - pointerUV.y) + vec2(0.10, 0.12);

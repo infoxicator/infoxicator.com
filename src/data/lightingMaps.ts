@@ -43,5 +43,65 @@ export const lightingMaps: Partial<Record<string, LightingMap>> = {
     "depth": "/images/lighting-maps/city-quest-thumb_depth.jpg",
     "width": 2242,
     "height": 1242
+  },
+  "/images/posts/side-projects-i-dont-have-time/sterling-postman.png": {
+    "normal": "/images/lighting-maps/sterling-postman_normal.jpg",
+    "depth": "/images/lighting-maps/sterling-postman_depth.jpg",
+    "width": 900,
+    "height": 1386
+  },
+  "/images/posts/side-projects-i-dont-have-time/chatgpt-app-t-shirt.png": {
+    "normal": "/images/lighting-maps/chatgpt-app-t-shirt_normal.jpg",
+    "depth": "/images/lighting-maps/chatgpt-app-t-shirt_depth.jpg",
+    "width": 2296,
+    "height": 1258
+  },
+  "/images/posts/side-projects-i-dont-have-time/tbpn-tobin.png": {
+    "normal": "/images/lighting-maps/tbpn-tobin_normal.jpg",
+    "depth": "/images/lighting-maps/tbpn-tobin_depth.jpg",
+    "width": 1306,
+    "height": 1204
+  },
+  "/images/posts/side-projects-i-dont-have-time/weather-agent.jpeg": {
+    "normal": "/images/lighting-maps/weather-agent_normal.jpg",
+    "depth": "/images/lighting-maps/weather-agent_depth.jpg",
+    "width": 2988,
+    "height": 1796
+  },
+  "/images/projects/postman-performance.jpeg": {
+    "normal": "/images/lighting-maps/postman-performance_normal.jpg",
+    "depth": "/images/lighting-maps/postman-performance_depth.jpg",
+    "width": 1633,
+    "height": 865
+  },
+  "/og-main.png": {
+    "normal": "/images/lighting-maps/og-main_normal.jpg",
+    "depth": "/images/lighting-maps/og-main_depth.jpg",
+    "width": 1526,
+    "height": 934
+  },
+  "/images/projects/mcp-apps-low-res.gif": {
+    "normal": "/images/lighting-maps/mcp-apps-low-res_normal.jpg",
+    "depth": "/images/lighting-maps/mcp-apps-low-res_depth.jpg",
+    "width": 1060,
+    "height": 720
+  },
+  "/images/projects/one-app.png": {
+    "normal": "/images/lighting-maps/one-app_normal.jpg",
+    "depth": "/images/lighting-maps/one-app_depth.jpg",
+    "width": 1200,
+    "height": 600
+  },
+  "/images/projects/vscode-blog-new-features.jpeg": {
+    "normal": "/images/lighting-maps/vscode-blog-new-features_normal.jpg",
+    "depth": "/images/lighting-maps/vscode-blog-new-features_depth.jpg",
+    "width": 1632,
+    "height": 864
+  },
+  "/images/projects/react-native-star-prnt.png": {
+    "normal": "/images/lighting-maps/react-native-star-prnt_normal.jpg",
+    "depth": "/images/lighting-maps/react-native-star-prnt_depth.jpg",
+    "width": 1200,
+    "height": 600
   }
 }

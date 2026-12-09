@@ -10,6 +10,14 @@ const root = fileURLToPath(new URL('..', import.meta.url))
 const demo = join(homedir(), 'Documents/infoxicator/nb3-demos')
 const postImages = '/images/posts/side-projects-i-dont-have-time'
 const fixtureSource = `${postImages}/nano-banana-time-machine.jpeg`
+// Planar UI and logo thumbnails use a shallow relief derived from the source.
+const reliefSources = new Set([
+  '/og-main.png',
+  '/images/projects/mcp-apps-low-res.gif',
+  '/images/projects/one-app.png',
+  '/images/projects/vscode-blog-new-features.jpeg',
+  '/images/projects/react-native-star-prnt.png',
+])
 const sources = [
   fixtureSource,
   '/profile.jpg',
@@ -18,6 +26,12 @@ const sources = [
   `${postImages}/mcp-ui-shop.jpeg`,
   `${postImages}/adventures-of-fluffy.jpeg`,
   `${postImages}/city-quest-thumb.png`,
+  `${postImages}/sterling-postman.png`,
+  `${postImages}/chatgpt-app-t-shirt.png`,
+  `${postImages}/tbpn-tobin.png`,
+  `${postImages}/weather-agent.jpeg`,
+  '/images/projects/postman-performance.jpeg',
+  ...reliefSources,
 ]
 const prompts = {
   normal: 'Generate a pixel-aligned camera-space 3D surface normals map of this exact image using standard XYZ-to-RGB encoding (R=X right, G=Y up, B=Z toward camera, mapped from [-1,1] to [0,255]). Keep exact alignment and composition. Return the full frame with no cropping, added borders, text or legend.',
@@ -65,6 +79,39 @@ async function generate(input, prompt) {
   return Buffer.from(image.data, 'base64')
 }
 
+function writeRelief(sourcePath, target, kind, width, height) {
+  // Limit relief processing resolution. All textures share the full source framing.
+  const scale = Math.min(1, 1024 / Math.max(width, height))
+  const w = Math.round(width * scale)
+  const h = Math.round(height * scale)
+  const luma = execFileSync('magick', [
+    sourcePath, '-auto-orient', '-background', '#181818', '-alpha', 'remove',
+    '-resize', `${w}x${h}!`, '-colorspace', 'gray', '-blur', '0x1.5', '-depth', '8', 'gray:-',
+  ])
+  const size = `${w}x${h}`
+  if (kind === 'depth') {
+    const depth = luma.map(value => 100 + Math.round(value * 0.20))
+    execFileSync('magick', ['-size', size, '-depth', '8', 'gray:-', '-quality', '91', `jpeg:${target}`], { input: depth })
+    return
+  }
+
+  const normals = Buffer.alloc(w * h * 3)
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const dx = (luma[y * w + Math.max(x - 1, 0)] - luma[y * w + Math.min(x + 1, w - 1)]) / 220
+      const dy = (luma[Math.min(y + 1, h - 1) * w + x] - luma[Math.max(y - 1, 0) * w + x]) / 220
+      const length = Math.hypot(dx, dy, 1)
+      const index = (y * w + x) * 3
+      normals[index] = Math.round((dx / length + 1) * 127.5)
+      normals[index + 1] = Math.round((dy / length + 1) * 127.5)
+      normals[index + 2] = Math.round((1 / length + 1) * 127.5)
+    }
+  }
+  execFileSync('magick', [
+    '-size', size, '-depth', '8', 'rgb:-', '-sampling-factor', '4:4:4', '-quality', '91', `jpeg:${target}`,
+  ], { input: normals })
+}
+
 mkdirSync(join(publicDir, output), { recursive: true })
 const manifest = {}
 let failures = 0
@@ -72,7 +119,8 @@ let failures = 0
 for (const src of sources) {
   const stem = basename(src, extname(src))
   const maps = { normal: `${output}/${stem}_normal.jpg`, depth: `${output}/${stem}_depth.jpg` }
-  const sourcePath = join(publicDir, src)
+  // WebGL uploads the first frame of animated images as a static texture.
+  const sourcePath = join(publicDir, src) + (extname(src) === '.gif' ? '[0]' : '')
   const [width, height] = execFileSync('magick', [sourcePath, '-auto-orient', '-format', '%w %h', 'info:'], {
     encoding: 'utf8',
   }).trim().split(' ').map(Number)
@@ -88,6 +136,9 @@ for (const src of sources) {
       if (fixture && existsSync(fixture)) {
         writeFileSync(temp, readFileSync(fixture))
         console.log(`Reused fixture for ${url}`)
+      } else if (reliefSources.has(src)) {
+        writeRelief(sourcePath, temp, kind, width, height)
+        console.log(`Derived relief for ${url}`)
       } else {
         input ??= execFileSync('magick', [sourcePath, '-auto-orient', '-resize', '1536x1536>', '-strip', 'jpeg:-'])
         console.log(`Generating ${url}`)
