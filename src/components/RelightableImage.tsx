@@ -3,7 +3,7 @@ import { useTheme } from './ThemeProvider'
 import { lightingMaps } from '~/data/lightingMaps'
 import { reducedMotionQuery, registerRelightSurface } from '~/utils/relighting'
 
-interface ImageProps extends Pick<React.ComponentPropsWithoutRef<'img'>, 'className' | 'loading'> {
+interface ImageProps extends Pick<React.ComponentPropsWithoutRef<'img'>, 'className' | 'loading' | 'width' | 'height'> {
   src: string
   alt: string
   fit?: 'cover'
@@ -17,12 +17,13 @@ export function RelightableImage({ fit, ...props }: ImageProps) {
   return <MappedImage key={props.src} {...props} fit={fit} maps={maps} />
 }
 
-function MappedImage({ className, fit, maps, ...props }: ImageProps & { maps: Maps }) {
+function MappedImage({ className, fit, maps, width, height, ...props }: ImageProps & { maps: Maps }) {
   const { theme } = useTheme()
   const imageRef = React.useRef<HTMLImageElement>(null)
   const canvasRef = React.useRef<HTMLCanvasElement>(null)
   const [visible, setVisible] = React.useState(false)
   const active = theme === 'torch' && visible
+  const useMapDimensions = width == null && height == null
 
   React.useEffect(() => {
     const image = imageRef.current
@@ -62,8 +63,8 @@ function MappedImage({ className, fit, maps, ...props }: ImageProps & { maps: Ma
       <img
         ref={imageRef}
         {...props}
-        width={maps.width}
-        height={maps.height}
+        width={useMapDimensions ? maps.width : width}
+        height={useMapDimensions ? maps.height : height}
         className={fit && 'relightable-image-cover'}
       />
       {active && <canvas ref={canvasRef} className="relightable-image-canvas" aria-hidden="true" />}
