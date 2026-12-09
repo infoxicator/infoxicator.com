@@ -12,6 +12,7 @@ const posts = defineCollection({
     tags: z.array(z.string()),
     readingTime: z.string(),
     image: z.string().optional(),
+    coverImage: z.string().optional(),
   }),
   transform: ({ content, ...post }) => ({
     ...post,

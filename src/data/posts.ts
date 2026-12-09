@@ -9,6 +9,7 @@ export interface BlogPost {
   tags: string[]
   readingTime: string
   image?: string
+  coverImage?: string
 }
 
 export const blogPosts: BlogPost[] = allPosts
@@ -21,6 +22,7 @@ export const blogPosts: BlogPost[] = allPosts
     tags: post.tags,
     readingTime: post.readingTime,
     image: post.image,
+    coverImage: post.coverImage,
   }))
   .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
 

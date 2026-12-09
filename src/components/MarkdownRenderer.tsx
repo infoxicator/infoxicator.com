@@ -486,7 +486,7 @@ async function renderHtmlNode(
 ): Promise<React.ReactNode | null> {
   if (node.nodeType === Node.TEXT_NODE) {
     const text = node.textContent ?? ''
-    if (!text.trim()) {
+    if (!text.trim() && /[\r\n]/.test(text)) {
       return null
     }
     return text
@@ -628,6 +628,14 @@ async function renderHtmlNode(
         </figure>
       )
     }
+    case 'figcaption': {
+      const children = await renderHtmlNodes(Array.from(element.childNodes), key)
+      return (
+        <figcaption key={key} className="text-sm text-muted mt-2">
+          {children}
+        </figcaption>
+      )
+    }
     case 'img': {
       const src = element.getAttribute('src') || ''
       if (!src) {
@@ -639,6 +647,8 @@ async function renderHtmlNode(
           key={key}
           src={src}
           alt={alt}
+          width={element.getAttribute('width') || undefined}
+          height={element.getAttribute('height') || undefined}
           className="rounded border border-theme max-w-full"
           loading="lazy"
         />
