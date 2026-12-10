@@ -1,5 +1,5 @@
 ---
-title: "\"Just Give Them The Tools\" Designing MCP Servers in 2026 (Part 2)"
+title: "MCP Won! Now What? Designing MCP Servers in 2026"
 excerpt: "Part 2 of the MCP Best Practices series: should MCP servers look like raw APIs again, do workflow tools still earn their place, and should Tool Search and Code Mode live in the client or the server?"
 date: "2026-12-10"
 tags:
@@ -11,7 +11,7 @@ readingTime: "8 min read"
 coverImage: "/images/posts/just-give-them-the-tools-designing-mcp-servers-in-2026/cover.jpg"
 ---
 
-> This is Part 2 of the MCP Best Practices series. Missed Part 1? Read ["MCP Isn't Dead, MCP Best Practices Are"](/mcp-isnt-dead-mcp-best-practices-are) first.
+> This is Part 2 of the MCP Best Practices series based on my "AgntCon + MCP Japan talk on MCP tool design in the Code mode Era" Missed Part 1? Read ["MCP Isn't Dead, MCP Best Practices Are"](/mcp-isnt-dead-mcp-best-practices-are) first.
 
 Welcome to 2026! In my previous post, we saw how throughout 2025 MCP best practices had to evolve to adapt to the limitations of clients. That's why Code Mode and Tool Search became such huge unlocks for MCP and helped put the "MCP is dead" debate to rest.
 
@@ -118,6 +118,7 @@ Hopefully we won't have to juggle these workarounds forever: there's already an 
 ### Conclusion: The 2026 Playbook (For Now)
 
 Across 2025 and 2026, MCP server authors have had to keep adapting mostly compensate for the discrepancies and lack of reliable support from clients. But... Certain patterns and constraints remain, regardless of if we move this to the client or the server. And as always it depends:
+
 - **For known, repeatable, or policy-heavy workflows:** Still ship a workflow tool or pair your granular tools with **Skills over MCP** to teach the agent your business rules without freezing every variation in code (more of that in part 3 😉)
 - **For open-ended, exploratory tasks:** Stop artificially shrinking your surface area. Give the agent clean, well-designed primitives and let it figure it out.
 - **For patchy or unpredictable clients:** Offer a **compatibility mode** (like a compact core + a server-side search/execute fallback behind a query param or endpoint) while we wait for proper progressive discovery to land in the protocol itself.
@@ -126,6 +127,6 @@ Across 2025 and 2026, MCP server authors have had to keep adapting mostly compen
 
 Who knows which of this advice will even survive another few months.
 
-See you in Part 3... **"Beyond Code Mode and Tool Calling: What's Next for MCP in 2027"** 👋
+See you in Part 3... **"Tool Calling Was Just the Warm-Up: MCP in 2027"** 👋
 
 Find me on X at [@Infoxicador](https://x.com/Infoxicador).
