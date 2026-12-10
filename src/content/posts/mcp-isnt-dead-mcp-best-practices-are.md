@@ -189,4 +189,4 @@ coverImage: "/images/posts/mcp-isnt-dead-mcp-best-practices-are/cover.jpg"
 
 <p>So which best practices are dead, which ones survived, and how are people building MCP servers in 2026?</p>
 
-<p>See you in Part 2: <a href="/just-give-them-the-tools-designing-mcp-servers-in-2026">MCP Won! Now What? Designing MCP Servers in 2026</a> 👋</p>
+<p>See you in Part 2: <a href="/mcp-won-now-what-designing-mcp-servers-in-2026">MCP Won! Now What? Designing MCP Servers in 2026</a> 👋</p>

@@ -8,7 +8,7 @@ tags:
   - MCP
   - Tool-Design
 readingTime: "8 min read"
-coverImage: "/images/posts/just-give-them-the-tools-designing-mcp-servers-in-2026/cover.jpg"
+coverImage: "/images/posts/mcp-won-now-what-designing-mcp-servers-in-2026/cover.jpg"
 ---
 
 > This is Part 2 of the MCP Best Practices series based on my "AgntCon + MCP Japan talk on MCP tool design in the Code mode Era" Missed Part 1? Read ["MCP Isn't Dead, MCP Best Practices Are"](/mcp-isnt-dead-mcp-best-practices-are) first.
@@ -23,7 +23,7 @@ Let's dive in! 🤿
 
 Oh boy... _how_ fast the narrative flipped, because it wasn't just one thing. It was a complete shift in both **sentiment** and **numbers!**
 
-![Call an ambulance! but not for me!](/images/posts/just-give-them-the-tools-designing-mcp-servers-in-2026/call-an-ambulance.png)
+![Call an ambulance! but not for me!](/images/posts/mcp-won-now-what-designing-mcp-servers-in-2026/call-an-ambulance.png)
 
 On the sentiment side, even some of MCP's loudest 2025 skeptics changed their minds once Tool Search and Code Mode landed.
 
@@ -47,7 +47,7 @@ Which brings us straight to the first big debate of 2026...
 
 Thanks to tool search, MCP server authors don't have to worry about the number of tools their servers expose. Clients can search, compose, and write code against them. So wouldn't it make sense to expose all your APIs over MCP again? Are we right back to converting OpenAPI specs into MCP?
 
-![(Somewhere, Jeremiah Lowin just felt a disturbance in the Force 😂)](/images/posts/just-give-them-the-tools-designing-mcp-servers-in-2026/openapi-to-mcp-again.png)
+![(Somewhere, Jeremiah Lowin just felt a disturbance in the Force 😂)](/images/posts/mcp-won-now-what-designing-mcp-servers-in-2026/openapi-to-mcp-again.png)
 
 Max Stoiber [@mxstbr](https://x.com/mxstbr) from [@OpenAI](https://x.com/OpenAI) makes the case for that direction:
 
@@ -91,13 +91,13 @@ The real debate here is **Client-Side Code Mode** where harnesses like Claude or
 
 The problem, as Max puts it, is forcing the model through _"two routers, one of which is not fine-tuned to how the models behave."_ Taken to the extreme, the model ends up using its own search tool to find your server's search tool, and its own execute tool to call your server's execute tool. Code Mode inception!
 
-![using the client's search tool to find the servers search tool = inception](/images/posts/just-give-them-the-tools-designing-mcp-servers-in-2026/code-mode-inception.png)
+![using the client's search tool to find the servers search tool = inception](/images/posts/mcp-won-now-what-designing-mcp-servers-in-2026/code-mode-inception.png)
 
 Also, a capable client can give you one discovery layer across _all_ connected servers, plus one place for inspection and approval controls. And real tasks rarely stay inside one product. Try pulling an issue from Sentry and updating a Worker in Cloudflare when each server traps execution inside its own isolated execute tool.
 
 [Sam Morrow's client experiments](https://sam-morrow.com/blog/progressive-discovery-in-mcp-part-1) point in this same direction: routing different discovery and execution strategies through one shared harness so the client stays in control.
 
-![client side code mode vs server side codemode](/images/posts/just-give-them-the-tools-designing-mcp-servers-in-2026/client-vs-server-code-mode.jpg)
+![client side code mode vs server side codemode](/images/posts/mcp-won-now-what-designing-mcp-servers-in-2026/client-vs-server-code-mode.jpg)
 
 In theory, client-side ownership wins. In practice... welcome to 2026 MCP clients:
 
@@ -123,7 +123,7 @@ Across 2025 and 2026, MCP server authors have had to keep adapting mostly compen
 - **For open-ended, exploratory tasks:** Stop artificially shrinking your surface area. Give the agent clean, well-designed primitives and let it figure it out.
 - **For patchy or unpredictable clients:** Offer a **compatibility mode** (like a compact core + a server-side search/execute fallback behind a query param or endpoint) while we wait for proper progressive discovery to land in the protocol itself.
 
-![the 2026 design playbook](/images/posts/just-give-them-the-tools-designing-mcp-servers-in-2026/2026-mcp-design-playbook.jpg)
+![the 2026 design playbook](/images/posts/mcp-won-now-what-designing-mcp-servers-in-2026/2026-mcp-design-playbook.jpg)
 
 Who knows which of this advice will even survive another few months.
 
