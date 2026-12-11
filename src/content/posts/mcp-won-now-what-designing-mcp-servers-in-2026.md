@@ -67,7 +67,11 @@ An agent can figure out how to fetch overdue invoices. Your team's policy for co
 
 Code Mode makes a chain cheaper to run. It doesn't establish the business rules for that chain. **Tools ≠ policy.**
 
-I actually pushed back on Max in the replies on this exact point: sure, Code Mode is way more token-efficient than chaining individual tool calls, _but_ a workflow tool is still a single call where the model doesn't have to figure out each step or guess which API to hit.
+I had a similar thought way back in 2025 after codemode was released, so I knew this debate was comming and I had things to say:
+
+{% twitter 1998772219883762108 %}
+
+So I actually pushed back on Max in the replies on this exact point: sure, Code Mode is way more token-efficient than chaining individual tool calls, _but_ a workflow tool is still a single call where the model doesn't have to figure out each step or guess which API to hit.
 
 To his credit, Max agreed, if a workflow already exists as a tool, it's probably more efficient to run it that way. His counter is the real catch: no MCP server will ever encode every workflow users end up wanting, so exposing clean entities and resources gives agents the flexibility to cover the long tail.
 
