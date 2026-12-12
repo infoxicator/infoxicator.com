@@ -2,7 +2,7 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { basename, extname, join } from 'node:path'
+import { basename, dirname, extname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseEnv } from 'node:util'
 
@@ -10,6 +10,34 @@ const root = fileURLToPath(new URL('..', import.meta.url))
 const demo = join(homedir(), 'Documents/infoxicator/nb3-demos')
 const postImages = '/images/posts/side-projects-i-dont-have-time'
 const fixtureSource = `${postImages}/nano-banana-time-machine.jpeg`
+const articles = {
+  'mcp-isnt-dead-mcp-best-practices-are': [
+    'cover.jpg',
+    'everyone-gets-an-mcp-server.png',
+    'fastmcp-openapi-converter.jpg',
+    'mcp-context-window.jpg',
+    'mario-zechner-blog-post.jpg',
+    'jeremiah-lowin-talk.png',
+    'postman-toolsets.jpg',
+    'workflow-tools-comparison.jpg',
+    'wild-code-mode.png',
+    'tool-search-context.jpg',
+    'code-mode-execution.jpg',
+    'cloudflare-token-comparison.jpg',
+    'github-label-distribution.jpg',
+  ],
+  'mcp-won-now-what-designing-mcp-servers-in-2026': [
+    'cover.jpg',
+    'call-an-ambulance.png',
+    'openapi-to-mcp-again.png',
+    'code-mode-inception.png',
+    'client-vs-server-code-mode.jpg',
+    '2026-mcp-design-playbook.jpg',
+  ],
+}
+const articleSources = Object.entries(articles).flatMap(([slug, files]) =>
+  files.map(file => `/images/posts/${slug}/${file}`),
+)
 // Planar UI and logo thumbnails use a shallow relief derived from the source.
 const reliefSources = new Set([
   '/og-main.png',
@@ -43,6 +71,7 @@ const sources = [
   `${postImages}/weather-agent.jpeg`,
   '/images/projects/postman-performance.jpeg',
   ...reliefSources,
+  ...articleSources,
 ]
 const prompts = {
   normal: 'Generate a pixel-aligned camera-space 3D surface normals map of this exact image using standard XYZ-to-RGB encoding (R=X right, G=Y up, B=Z toward camera, mapped from [-1,1] to [0,255]). Keep exact alignment and composition. Return the full frame with no cropping, added borders, text or legend.',
@@ -123,13 +152,15 @@ function writeRelief(sourcePath, target, kind, width, height) {
   ], { input: normals })
 }
 
-mkdirSync(join(publicDir, output), { recursive: true })
 const manifest = {}
 let failures = 0
 
 for (const src of sources) {
   const stem = basename(src, extname(src))
-  const maps = { normal: `${output}/${stem}_normal.jpg`, depth: `${output}/${stem}_depth.jpg` }
+  const parentDir = basename(dirname(src))
+  const mapDir = Object.hasOwn(articles, parentDir) ? `${output}/${parentDir}` : output
+  const maps = { normal: `${mapDir}/${stem}_normal.jpg`, depth: `${mapDir}/${stem}_depth.jpg` }
+  mkdirSync(join(publicDir, mapDir), { recursive: true })
   // WebGL uploads the first frame of animated images as a static texture.
   const sourcePath = join(publicDir, src) + (extname(src) === '.gif' ? '[0]' : '')
   const [width, height] = execFileSync('magick', [sourcePath, '-auto-orient', '-format', '%w %h', 'info:'], {

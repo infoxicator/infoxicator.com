@@ -112,6 +112,8 @@ void main() {
 
 export const reducedMotionQuery = '(prefers-reduced-motion: reduce)'
 const coarsePointerQuery = '(hover: none), (pointer: coarse)'
+const desktopRenderEdge = 1024
+const mobileRenderEdge = 768
 
 type Point = { x: number; y: number }
 type Color = [number, number, number]
@@ -189,7 +191,7 @@ function createRelighter(gl: WebGLRenderingContext) {
     gl.uniform3f(uniforms.rimColor, ...linearRim)
 
     const isCoarse = typeof window !== 'undefined' && window.matchMedia(coarsePointerQuery).matches
-    const maxTextureEdge = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), isCoarse ? 768 : 1024)
+    const maxTextureEdge = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), isCoarse ? mobileRenderEdge : desktopRenderEdge)
     const staging = document.createElement('canvas')
     const stagingContext = staging.getContext('2d')
 
@@ -493,6 +495,9 @@ function drawFrame(time: number) {
   let hasMoreWarmup = false
   if (shared && webglCanvas) {
     const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2)
+    // Full-width article figures can be much larger than project thumbnails.
+    // Match the texture resolution cap to bound the work per figure.
+    const maxCanvasEdge = isMobile ? mobileRenderEdge : desktopRenderEdge
     let offscreenWarmed = 0
     for (const { surface, rect } of ready) {
       const { context, entry } = surface
@@ -516,8 +521,9 @@ function drawFrame(time: number) {
         continue
       }
 
-      const pixelWidth = Math.max(1, Math.round(rect.width * dpr))
-      const pixelHeight = Math.max(1, Math.round(rect.height * dpr))
+      const scale = Math.min(dpr, maxCanvasEdge / Math.max(rect.width, rect.height))
+      const pixelWidth = Math.max(1, Math.round(rect.width * scale))
+      const pixelHeight = Math.max(1, Math.round(rect.height * scale))
       if (canvas.width !== pixelWidth) canvas.width = pixelWidth
       if (canvas.height !== pixelHeight) canvas.height = pixelHeight
       // Render and copy each tile in the same frame. Grow the backing buffer
@@ -529,7 +535,7 @@ function drawFrame(time: number) {
       context.drawImage(webglCanvas, 0, 0, pixelWidth, pixelHeight, 0, 0, pixelWidth, pixelHeight)
       canvas.dataset.ready = ''
     }
-  } else if (rendererFailed) {
+  } else if (rendererFailed || gl === null) {
     for (const { surface } of ready) {
       surface.context.canvas.dataset.fallback = ''
     }

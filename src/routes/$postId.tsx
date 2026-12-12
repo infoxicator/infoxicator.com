@@ -2,6 +2,7 @@ import { Link, createFileRoute } from '@tanstack/react-router'
 import { getPostById, getAdjacentPosts } from '~/data/posts'
 import { NotFound } from '~/components/NotFound'
 import { MarkdownRenderer } from '~/components/MarkdownRenderer'
+import { RelightableImage } from '~/components/RelightableImage'
 import { ScrollProgressBar } from '~/components/ScrollProgressBar'
 import { seo } from '~/utils/seo'
 import { SITE_AUTHOR, SITE_NAME, buildUrl } from '~/utils/site'
@@ -106,7 +107,13 @@ function BlogPost() {
         </Link>
 
         {post.coverImage && (
-          <img src={post.coverImage} alt="" className="w-full rounded" />
+          <RelightableImage
+            src={post.coverImage}
+            alt=""
+            className="w-full rounded"
+            loading="eager"
+            fetchPriority="high"
+          />
         )}
 
         {/* Post Header */}

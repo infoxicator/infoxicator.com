@@ -169,5 +169,119 @@ export const lightingMaps: Partial<Record<string, LightingMap>> = {
     "depth": "/images/lighting-maps/react-native-star-prnt_depth.jpg",
     "width": 1200,
     "height": 600
+  },
+  "/images/posts/mcp-isnt-dead-mcp-best-practices-are/cover.jpg": {
+    "normal": "/images/lighting-maps/mcp-isnt-dead-mcp-best-practices-are/cover_normal.jpg",
+    "depth": "/images/lighting-maps/mcp-isnt-dead-mcp-best-practices-are/cover_depth.jpg",
+    "width": 1500,
+    "height": 600
+  },
+  "/images/posts/mcp-isnt-dead-mcp-best-practices-are/everyone-gets-an-mcp-server.png": {
+    "normal": "/images/lighting-maps/mcp-isnt-dead-mcp-best-practices-are/everyone-gets-an-mcp-server_normal.jpg",
+    "depth": "/images/lighting-maps/mcp-isnt-dead-mcp-best-practices-are/everyone-gets-an-mcp-server_depth.jpg",
+    "width": 620,
+    "height": 465
+  },
+  "/images/posts/mcp-isnt-dead-mcp-best-practices-are/fastmcp-openapi-converter.jpg": {
+    "normal": "/images/lighting-maps/mcp-isnt-dead-mcp-best-practices-are/fastmcp-openapi-converter_normal.jpg",
+    "depth": "/images/lighting-maps/mcp-isnt-dead-mcp-best-practices-are/fastmcp-openapi-converter_depth.jpg",
+    "width": 1552,
+    "height": 958
+  },
+  "/images/posts/mcp-isnt-dead-mcp-best-practices-are/mcp-context-window.jpg": {
+    "normal": "/images/lighting-maps/mcp-isnt-dead-mcp-best-practices-are/mcp-context-window_normal.jpg",
+    "depth": "/images/lighting-maps/mcp-isnt-dead-mcp-best-practices-are/mcp-context-window_depth.jpg",
+    "width": 1999,
+    "height": 488
+  },
+  "/images/posts/mcp-isnt-dead-mcp-best-practices-are/mario-zechner-blog-post.jpg": {
+    "normal": "/images/lighting-maps/mcp-isnt-dead-mcp-best-practices-are/mario-zechner-blog-post_normal.jpg",
+    "depth": "/images/lighting-maps/mcp-isnt-dead-mcp-best-practices-are/mario-zechner-blog-post_depth.jpg",
+    "width": 1464,
+    "height": 706
+  },
+  "/images/posts/mcp-isnt-dead-mcp-best-practices-are/jeremiah-lowin-talk.png": {
+    "normal": "/images/lighting-maps/mcp-isnt-dead-mcp-best-practices-are/jeremiah-lowin-talk_normal.jpg",
+    "depth": "/images/lighting-maps/mcp-isnt-dead-mcp-best-practices-are/jeremiah-lowin-talk_depth.jpg",
+    "width": 515,
+    "height": 388
+  },
+  "/images/posts/mcp-isnt-dead-mcp-best-practices-are/postman-toolsets.jpg": {
+    "normal": "/images/lighting-maps/mcp-isnt-dead-mcp-best-practices-are/postman-toolsets_normal.jpg",
+    "depth": "/images/lighting-maps/mcp-isnt-dead-mcp-best-practices-are/postman-toolsets_depth.jpg",
+    "width": 2044,
+    "height": 1342
+  },
+  "/images/posts/mcp-isnt-dead-mcp-best-practices-are/workflow-tools-comparison.jpg": {
+    "normal": "/images/lighting-maps/mcp-isnt-dead-mcp-best-practices-are/workflow-tools-comparison_normal.jpg",
+    "depth": "/images/lighting-maps/mcp-isnt-dead-mcp-best-practices-are/workflow-tools-comparison_depth.jpg",
+    "width": 1980,
+    "height": 1276
+  },
+  "/images/posts/mcp-isnt-dead-mcp-best-practices-are/wild-code-mode.png": {
+    "normal": "/images/lighting-maps/mcp-isnt-dead-mcp-best-practices-are/wild-code-mode_normal.jpg",
+    "depth": "/images/lighting-maps/mcp-isnt-dead-mcp-best-practices-are/wild-code-mode_depth.jpg",
+    "width": 511,
+    "height": 500
+  },
+  "/images/posts/mcp-isnt-dead-mcp-best-practices-are/tool-search-context.jpg": {
+    "normal": "/images/lighting-maps/mcp-isnt-dead-mcp-best-practices-are/tool-search-context_normal.jpg",
+    "depth": "/images/lighting-maps/mcp-isnt-dead-mcp-best-practices-are/tool-search-context_depth.jpg",
+    "width": 1999,
+    "height": 1125
+  },
+  "/images/posts/mcp-isnt-dead-mcp-best-practices-are/code-mode-execution.jpg": {
+    "normal": "/images/lighting-maps/mcp-isnt-dead-mcp-best-practices-are/code-mode-execution_normal.jpg",
+    "depth": "/images/lighting-maps/mcp-isnt-dead-mcp-best-practices-are/code-mode-execution_depth.jpg",
+    "width": 1430,
+    "height": 1406
+  },
+  "/images/posts/mcp-isnt-dead-mcp-best-practices-are/cloudflare-token-comparison.jpg": {
+    "normal": "/images/lighting-maps/mcp-isnt-dead-mcp-best-practices-are/cloudflare-token-comparison_normal.jpg",
+    "depth": "/images/lighting-maps/mcp-isnt-dead-mcp-best-practices-are/cloudflare-token-comparison_depth.jpg",
+    "width": 1430,
+    "height": 358
+  },
+  "/images/posts/mcp-isnt-dead-mcp-best-practices-are/github-label-distribution.jpg": {
+    "normal": "/images/lighting-maps/mcp-isnt-dead-mcp-best-practices-are/github-label-distribution_normal.jpg",
+    "depth": "/images/lighting-maps/mcp-isnt-dead-mcp-best-practices-are/github-label-distribution_depth.jpg",
+    "width": 1199,
+    "height": 490
+  },
+  "/images/posts/mcp-won-now-what-designing-mcp-servers-in-2026/cover.jpg": {
+    "normal": "/images/lighting-maps/mcp-won-now-what-designing-mcp-servers-in-2026/cover_normal.jpg",
+    "depth": "/images/lighting-maps/mcp-won-now-what-designing-mcp-servers-in-2026/cover_depth.jpg",
+    "width": 1500,
+    "height": 600
+  },
+  "/images/posts/mcp-won-now-what-designing-mcp-servers-in-2026/call-an-ambulance.png": {
+    "normal": "/images/lighting-maps/mcp-won-now-what-designing-mcp-servers-in-2026/call-an-ambulance_normal.jpg",
+    "depth": "/images/lighting-maps/mcp-won-now-what-designing-mcp-servers-in-2026/call-an-ambulance_depth.jpg",
+    "width": 500,
+    "height": 579
+  },
+  "/images/posts/mcp-won-now-what-designing-mcp-servers-in-2026/openapi-to-mcp-again.png": {
+    "normal": "/images/lighting-maps/mcp-won-now-what-designing-mcp-servers-in-2026/openapi-to-mcp-again_normal.jpg",
+    "depth": "/images/lighting-maps/mcp-won-now-what-designing-mcp-servers-in-2026/openapi-to-mcp-again_depth.jpg",
+    "width": 675,
+    "height": 499
+  },
+  "/images/posts/mcp-won-now-what-designing-mcp-servers-in-2026/code-mode-inception.png": {
+    "normal": "/images/lighting-maps/mcp-won-now-what-designing-mcp-servers-in-2026/code-mode-inception_normal.jpg",
+    "depth": "/images/lighting-maps/mcp-won-now-what-designing-mcp-servers-in-2026/code-mode-inception_depth.jpg",
+    "width": 500,
+    "height": 821
+  },
+  "/images/posts/mcp-won-now-what-designing-mcp-servers-in-2026/client-vs-server-code-mode.jpg": {
+    "normal": "/images/lighting-maps/mcp-won-now-what-designing-mcp-servers-in-2026/client-vs-server-code-mode_normal.jpg",
+    "depth": "/images/lighting-maps/mcp-won-now-what-designing-mcp-servers-in-2026/client-vs-server-code-mode_depth.jpg",
+    "width": 1344,
+    "height": 756
+  },
+  "/images/posts/mcp-won-now-what-designing-mcp-servers-in-2026/2026-mcp-design-playbook.jpg": {
+    "normal": "/images/lighting-maps/mcp-won-now-what-designing-mcp-servers-in-2026/2026-mcp-design-playbook_normal.jpg",
+    "depth": "/images/lighting-maps/mcp-won-now-what-designing-mcp-servers-in-2026/2026-mcp-design-playbook_depth.jpg",
+    "width": 1344,
+    "height": 756
   }
 }
