@@ -55,6 +55,12 @@ export default defineConfig({
       },
     }),
     viteReact(),
-    netlify(),
+    netlify({
+      dev: {
+        edgeFunctions: {
+          enabled: false,
+        },
+      },
+    }),
     ],
   })

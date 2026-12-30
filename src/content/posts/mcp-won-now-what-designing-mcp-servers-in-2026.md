@@ -131,6 +131,6 @@ Across 2025 and 2026, MCP server authors have had to keep adapting mostly compen
 
 Who knows which of this advice will even survive another few months.
 
-See you in Part 3... **"Tool Calling Was Just the Warm-Up: MCP in 2027"** 👋
+See you in Part 3: [**"Tool Calling Was Just the Warm-Up: MCP in 2027"**](/tool-calling-was-just-the-warm-up-mcp-in-2027) 👋
 
 Find me on X at [@Infoxicador](https://x.com/Infoxicador).
