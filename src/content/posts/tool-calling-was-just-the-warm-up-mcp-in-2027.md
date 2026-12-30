@@ -146,7 +146,7 @@ Jokes aside, this is the real use case that sold me: I now have my agents talkin
 
 Pause and think about what just happenend in this flow: An event woke the right agent, the agent did the work, and an event notified the managing agent after it finished so it could review and move to the next task. All while I was asleep! (I lost of sleep in late 2025 during the great vibecoding wave, so my sleep is thankful MCP Events exist!)
 
-![2025–2026 Request / Response vs. 2027 Async & Event-Driven](/images/posts/tool-calling-was-just-the-warm-up-mcp-in-2027/request-vs-events.jpg)
+![My overnight T3 Code + MCP Events workflow](/images/posts/tool-calling-was-just-the-warm-up-mcp-in-2027/t3-mcp-events-workflow.jpg)
 
 ## The Future: Real-Time MCP & How Models Have Evolved
 
