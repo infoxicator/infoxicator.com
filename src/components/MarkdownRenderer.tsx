@@ -72,11 +72,48 @@ function parseMarkdownSync(content: string): React.ReactNode[] {
   let codeContent: string[] = []
   let codeLanguage = ''
   let blockStartIndex = 0
+  let listType: 'ul' | 'ol' | null = null
+  let listItems: React.ReactNode[] = []
+  let listStartIndex = 0
+  let olStartNumber = 1
+
+  const flushList = () => {
+    if (!listType || listItems.length === 0) {
+      listType = null
+      listItems = []
+      olStartNumber = 1
+      return
+    }
+    if (listType === 'ul') {
+      elements.push(
+        <ul
+          key={`ul-${listStartIndex}`}
+          className="my-4 pl-6 list-disc space-y-2 text-secondary"
+        >
+          {listItems}
+        </ul>
+      )
+    } else {
+      elements.push(
+        <ol
+          key={`ol-${listStartIndex}`}
+          start={olStartNumber !== 1 ? olStartNumber : undefined}
+          className="my-4 pl-6 list-decimal space-y-2 text-secondary"
+        >
+          {listItems}
+        </ol>
+      )
+    }
+    listType = null
+    listItems = []
+    olStartNumber = 1
+  }
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i]
 
     if (line.startsWith('```')) {
+      flushList()
       if (!inCodeBlock) {
         inCodeBlock = true
         codeLanguage = line.slice(3).trim() || 'text'
@@ -112,11 +149,21 @@ function parseMarkdownSync(content: string): React.ReactNode[] {
     }
 
     if (!line.trim()) {
+      if (listType) {
+        const nextLine = findNextNonEmptyLine(lines, i + 1)
+        const continuesList =
+          (listType === 'ul' && nextLine !== null && isUnorderedListItem(nextLine)) ||
+          (listType === 'ol' && nextLine !== null && isOrderedListItem(nextLine))
+        if (!continuesList) {
+          flushList()
+        }
+      }
       continue
     }
 
     const trimmedLine = line.trim()
     if (isHorizontalRule(trimmedLine)) {
+      flushList()
       elements.push(
         <hr
           key={i}
@@ -126,6 +173,7 @@ function parseMarkdownSync(content: string): React.ReactNode[] {
       continue
     }
     if (trimmedLine.startsWith('<') && trimmedLine.endsWith('>')) {
+      flushList()
       elements.push(
         <div
           key={`html-${i}`}
@@ -137,6 +185,7 @@ function parseMarkdownSync(content: string): React.ReactNode[] {
 
     const twitterMatch = line.match(/^\{%\s*twitter\s+(\d+)\s*%\}$/)
     if (twitterMatch) {
+      flushList()
       const tweetId = twitterMatch[1]
       elements.push(<TwitterEmbed key={i} tweetId={tweetId} />)
       continue
@@ -146,6 +195,7 @@ function parseMarkdownSync(content: string): React.ReactNode[] {
     if (youtubeMatch) {
       const embedUrl = buildYouTubeEmbedUrl(youtubeMatch[1])
       if (embedUrl) {
+        flushList()
         elements.push(
           <div key={i} className="my-6 w-full overflow-hidden rounded border border-theme">
             <iframe
@@ -166,6 +216,7 @@ function parseMarkdownSync(content: string): React.ReactNode[] {
 
     const imageMatch = line.match(/^!\[([^\]]*)\]\(([^)]+)\)$/)
     if (imageMatch) {
+      flushList()
       const [, alt, src] = imageMatch
       elements.push(
         <figure key={i} className="my-6">
@@ -186,6 +237,7 @@ function parseMarkdownSync(content: string): React.ReactNode[] {
     }
 
     if (line.startsWith('> ')) {
+      flushList()
       elements.push(
         <blockquote
           key={i}
@@ -198,6 +250,7 @@ function parseMarkdownSync(content: string): React.ReactNode[] {
     }
 
     if (line.startsWith('# ')) {
+      flushList()
       elements.push(
         <h1 key={i} className="text-2xl font-bold text-primary mt-8 mb-4">
           {renderInlineElements(line.slice(2))}
@@ -207,6 +260,7 @@ function parseMarkdownSync(content: string): React.ReactNode[] {
     }
 
     if (line.startsWith('## ')) {
+      flushList()
       elements.push(
         <h2 key={i} className="text-xl font-semibold text-primary mt-8 mb-3">
           {renderInlineElements(line.slice(3))}
@@ -216,6 +270,7 @@ function parseMarkdownSync(content: string): React.ReactNode[] {
     }
 
     if (line.startsWith('### ')) {
+      flushList()
       elements.push(
         <h3 key={i} className="text-lg font-medium text-primary mt-6 mb-2">
           {renderInlineElements(line.slice(4))}
@@ -224,25 +279,37 @@ function parseMarkdownSync(content: string): React.ReactNode[] {
       continue
     }
 
-    if (line.startsWith('- ')) {
-      elements.push(
-        <li key={i} className="text-secondary ml-4 my-1 list-disc">
+    if (isUnorderedListItem(line)) {
+      if (listType !== 'ul') {
+        flushList()
+        listType = 'ul'
+        listStartIndex = i
+      }
+      listItems.push(
+        <li key={i} className="text-secondary leading-relaxed">
           {renderInlineElements(line.slice(2))}
         </li>
       )
       continue
     }
 
-    if (/^\d+\.\s/.test(line)) {
-      const text = line.replace(/^\d+\.\s/, '')
-      elements.push(
-        <li key={i} className="text-secondary ml-4 my-1 list-decimal">
-          {renderInlineElements(text)}
+    const orderedMatch = line.match(/^(\d+)\.\s+(.*)$/)
+    if (orderedMatch) {
+      if (listType !== 'ol') {
+        flushList()
+        listType = 'ol'
+        listStartIndex = i
+        olStartNumber = Number.parseInt(orderedMatch[1], 10)
+      }
+      listItems.push(
+        <li key={i} className="text-secondary leading-relaxed">
+          {renderInlineElements(orderedMatch[2])}
         </li>
       )
       continue
     }
 
+    flushList()
     elements.push(
       <p key={i} className="text-secondary my-4 leading-relaxed">
         {renderInlineElements(line)}
@@ -250,6 +317,7 @@ function parseMarkdownSync(content: string): React.ReactNode[] {
     )
   }
 
+  flushList()
   return elements
 }
 
@@ -260,12 +328,49 @@ async function parseMarkdown(content: string): Promise<React.ReactNode[]> {
   let codeContent: string[] = []
   let codeLanguage = ''
   let blockStartIndex = 0
+  let listType: 'ul' | 'ol' | null = null
+  let listItems: React.ReactNode[] = []
+  let listStartIndex = 0
+  let olStartNumber = 1
+
+  const flushList = () => {
+    if (!listType || listItems.length === 0) {
+      listType = null
+      listItems = []
+      olStartNumber = 1
+      return
+    }
+    if (listType === 'ul') {
+      elements.push(
+        <ul
+          key={`ul-${listStartIndex}`}
+          className="my-4 pl-6 list-disc space-y-2 text-secondary"
+        >
+          {listItems}
+        </ul>
+      )
+    } else {
+      elements.push(
+        <ol
+          key={`ol-${listStartIndex}`}
+          start={olStartNumber !== 1 ? olStartNumber : undefined}
+          className="my-4 pl-6 list-decimal space-y-2 text-secondary"
+        >
+          {listItems}
+        </ol>
+      )
+    }
+    listType = null
+    listItems = []
+    olStartNumber = 1
+  }
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i]
 
     // Handle code blocks
     if (line.startsWith('```')) {
+      flushList()
       if (!inCodeBlock) {
         inCodeBlock = true
         codeLanguage = line.slice(3).trim() || 'text'
@@ -300,13 +405,23 @@ async function parseMarkdown(content: string): Promise<React.ReactNode[]> {
       continue
     }
 
-    // Skip empty lines
+    // Skip empty lines (preserving loose lists if next non-empty line continues the same list)
     if (!line.trim()) {
+      if (listType) {
+        const nextLine = findNextNonEmptyLine(lines, i + 1)
+        const continuesList =
+          (listType === 'ul' && nextLine !== null && isUnorderedListItem(nextLine)) ||
+          (listType === 'ol' && nextLine !== null && isOrderedListItem(nextLine))
+        if (!continuesList) {
+          flushList()
+        }
+      }
       continue
     }
 
     const trimmedLine = line.trim()
     if (isHorizontalRule(trimmedLine)) {
+      flushList()
       elements.push(
         <hr
           key={i}
@@ -316,6 +431,7 @@ async function parseMarkdown(content: string): Promise<React.ReactNode[]> {
       continue
     }
     if (trimmedLine.startsWith('<') && trimmedLine.endsWith('>')) {
+      flushList()
       const htmlElements = await parseHtmlFragment(trimmedLine, `html-${i}`)
       elements.push(...htmlElements)
       continue
@@ -324,6 +440,7 @@ async function parseMarkdown(content: string): Promise<React.ReactNode[]> {
     // Handle Twitter/X embeds: {% twitter 1234567890 %}
     const twitterMatch = line.match(/^\{%\s*twitter\s+(\d+)\s*%\}$/)
     if (twitterMatch) {
+      flushList()
       const tweetId = twitterMatch[1]
       elements.push(<TwitterEmbed key={i} tweetId={tweetId} />)
       continue
@@ -334,6 +451,7 @@ async function parseMarkdown(content: string): Promise<React.ReactNode[]> {
     if (youtubeMatch) {
       const embedUrl = buildYouTubeEmbedUrl(youtubeMatch[1])
       if (embedUrl) {
+        flushList()
         elements.push(
           <div key={i} className="my-6 w-full overflow-hidden rounded border border-theme">
             <iframe
@@ -355,6 +473,7 @@ async function parseMarkdown(content: string): Promise<React.ReactNode[]> {
     // Handle images: ![alt](url)
     const imageMatch = line.match(/^!\[([^\]]*)\]\(([^)]+)\)$/)
     if (imageMatch) {
+      flushList()
       const [, alt, src] = imageMatch
       elements.push(
         <figure key={i} className="my-6">
@@ -376,6 +495,7 @@ async function parseMarkdown(content: string): Promise<React.ReactNode[]> {
 
     // Handle blockquotes
     if (line.startsWith('> ')) {
+      flushList()
       elements.push(
         <blockquote
           key={i}
@@ -389,6 +509,7 @@ async function parseMarkdown(content: string): Promise<React.ReactNode[]> {
 
     // Handle headings
     if (line.startsWith('# ')) {
+      flushList()
       elements.push(
         <h1 key={i} className="text-2xl font-bold text-primary mt-8 mb-4">
           {renderInlineElements(line.slice(2))}
@@ -398,6 +519,7 @@ async function parseMarkdown(content: string): Promise<React.ReactNode[]> {
     }
 
     if (line.startsWith('## ')) {
+      flushList()
       elements.push(
         <h2 key={i} className="text-xl font-semibold text-primary mt-8 mb-3">
           {renderInlineElements(line.slice(3))}
@@ -407,6 +529,7 @@ async function parseMarkdown(content: string): Promise<React.ReactNode[]> {
     }
 
     if (line.startsWith('### ')) {
+      flushList()
       elements.push(
         <h3 key={i} className="text-lg font-medium text-primary mt-6 mb-2">
           {renderInlineElements(line.slice(4))}
@@ -416,26 +539,38 @@ async function parseMarkdown(content: string): Promise<React.ReactNode[]> {
     }
 
     // Handle list items
-    if (line.startsWith('- ')) {
-      elements.push(
-        <li key={i} className="text-secondary ml-4 my-1 list-disc">
+    if (isUnorderedListItem(line)) {
+      if (listType !== 'ul') {
+        flushList()
+        listType = 'ul'
+        listStartIndex = i
+      }
+      listItems.push(
+        <li key={i} className="text-secondary leading-relaxed">
           {renderInlineElements(line.slice(2))}
         </li>
       )
       continue
     }
 
-    if (/^\d+\.\s/.test(line)) {
-      const text = line.replace(/^\d+\.\s/, '')
-      elements.push(
-        <li key={i} className="text-secondary ml-4 my-1 list-decimal">
-          {renderInlineElements(text)}
+    const orderedMatch = line.match(/^(\d+)\.\s+(.*)$/)
+    if (orderedMatch) {
+      if (listType !== 'ol') {
+        flushList()
+        listType = 'ol'
+        listStartIndex = i
+        olStartNumber = Number.parseInt(orderedMatch[1], 10)
+      }
+      listItems.push(
+        <li key={i} className="text-secondary leading-relaxed">
+          {renderInlineElements(orderedMatch[2])}
         </li>
       )
       continue
     }
 
     // Regular paragraph
+    flushList()
     elements.push(
       <p key={i} className="text-secondary my-4 leading-relaxed">
         {renderInlineElements(line)}
@@ -443,7 +578,25 @@ async function parseMarkdown(content: string): Promise<React.ReactNode[]> {
     )
   }
 
+  flushList()
   return elements
+}
+
+function isUnorderedListItem(line: string): boolean {
+  return line.startsWith('- ') || line.startsWith('* ')
+}
+
+function isOrderedListItem(line: string): boolean {
+  return /^\d+\.\s+/.test(line)
+}
+
+function findNextNonEmptyLine(lines: string[], startIndex: number): string | null {
+  for (let i = startIndex; i < lines.length; i++) {
+    if (lines[i].trim()) {
+      return lines[i]
+    }
+  }
+  return null
 }
 
 async function parseHtml(content: string): Promise<React.ReactNode[]> {
@@ -940,79 +1093,284 @@ function TwitterEmbed({ tweetId }: { tweetId: string }) {
 }
 
 function renderInlineElements(text: string): React.ReactNode {
-  // Split by inline code, images, and links
-  const parts = text.split(/(!\[[^\]]*\]\([^)]+\)|\[[^\]]+\]\([^)]+\)|`[^`]+`)/)
+  return parseInline(text, 'in')
+}
 
-  return parts.map((part, i) => {
-    // Handle inline images: ![alt](url)
-    const imageMatch = part.match(/^!\[([^\]]*)\]\(([^)]+)\)$/)
-    if (imageMatch) {
-      const [, alt, src] = imageMatch
-      return (
-        <RelightableImage
-          key={i}
-          src={src}
-          alt={alt}
-          className="inline-block rounded max-w-full my-2"
-          loading="lazy"
-        />
-      )
+function findMatchingBracket(text: string, openIndex: number): number {
+  let depth = 0
+  let i = openIndex
+  while (i < text.length) {
+    if (text[i] === '`') {
+      const codeEnd = text.indexOf('`', i + 1)
+      if (codeEnd !== -1) {
+        i = codeEnd + 1
+        continue
+      }
+    }
+    if (text[i] === '[') {
+      depth += 1
+    } else if (text[i] === ']') {
+      depth -= 1
+      if (depth === 0) {
+        return i
+      }
+    }
+    i += 1
+  }
+  return -1
+}
+
+function findMatchingParen(text: string, openIndex: number): number {
+  let depth = 0
+  for (let i = openIndex; i < text.length; i++) {
+    if (text[i] === '(') {
+      depth += 1
+    } else if (text[i] === ')') {
+      depth -= 1
+      if (depth === 0) {
+        return i
+      }
+    }
+  }
+  return -1
+}
+
+function findClosingDelimiter(
+  text: string,
+  fromIndex: number,
+  delimiter: '***' | '**' | '~~' | '*' | '_'
+): number {
+  let i = fromIndex
+  while (i < text.length) {
+    // Skip inline code spans so delimiters inside `code` never close outer formatting
+    if (text[i] === '`') {
+      const codeEnd = text.indexOf('`', i + 1)
+      if (codeEnd !== -1) {
+        i = codeEnd + 1
+        continue
+      }
     }
 
-    // Handle links: [text](url)
-    const linkMatch = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/)
-    if (linkMatch) {
-      const [, linkText, href] = linkMatch
-      return (
-        <a
-          key={i}
-          href={href}
-          target={href.startsWith('http') ? '_blank' : undefined}
-          rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}
-          className="text-accent hover:underline"
-        >
-          {linkText}
-        </a>
-      )
+    // Skip links/images so underscores or asterisks inside URLs never close outer formatting
+    if (text[i] === '[' || (text[i] === '!' && text[i + 1] === '[')) {
+      const bracketStart = text[i] === '!' ? i + 1 : i
+      const closeBracket = findMatchingBracket(text, bracketStart)
+      if (closeBracket !== -1 && text[closeBracket + 1] === '(') {
+        const closeParen = findMatchingParen(text, closeBracket + 1)
+        if (closeParen !== -1) {
+          i = closeParen + 1
+          continue
+        }
+      }
     }
 
-    // Handle inline code
-    if (part.startsWith('`') && part.endsWith('`')) {
-      return (
-        <code key={i} className="px-1.5 py-0.5 bg-tertiary rounded text-sm text-accent">
-          {part.slice(1, -1)}
-        </code>
-      )
+    if (delimiter === '***' || delimiter === '**' || delimiter === '~~') {
+      if (text.startsWith(delimiter, i) && i > fromIndex && !/\s/.test(text[i - 1])) {
+        return i
+      }
+      i += 1
+      continue
     }
 
-    // Handle bold, italics, and other text
-    const emphasisParts = part.split(/(\*\*[^*]+\*\*|~~[^~]+~~|\*[^*]+\*|_[^_]+_)/)
-    return emphasisParts.map((ep, j) => {
-      if (ep.startsWith('**') && ep.endsWith('**')) {
-        return (
-          <strong key={`${i}-${j}`} className="font-semibold text-primary">
-            {ep.slice(2, -2)}
+    if (delimiter === '*') {
+      if (text.startsWith('**', i)) {
+        i += 2
+        continue
+      }
+      if (text[i] === '*' && i > fromIndex && !/\s/.test(text[i - 1])) {
+        return i
+      }
+      i += 1
+      continue
+    }
+
+    // delimiter === '_'
+    if (
+      text[i] === '_' &&
+      i > fromIndex &&
+      !/\s/.test(text[i - 1]) &&
+      (i + 1 >= text.length || !/[a-zA-Z0-9]/.test(text[i + 1]))
+    ) {
+      return i
+    }
+    i += 1
+  }
+  return -1
+}
+
+function parseInline(text: string, keyPrefix: string): React.ReactNode[] {
+  const nodes: React.ReactNode[] = []
+  let buffer = ''
+  let i = 0
+  let tokenIndex = 0
+
+  const flushBuffer = () => {
+    if (buffer) {
+      nodes.push(buffer)
+      buffer = ''
+    }
+  }
+
+  while (i < text.length) {
+    // 1. Inline code: `code`
+    if (text[i] === '`') {
+      const closeIdx = text.indexOf('`', i + 1)
+      if (closeIdx !== -1 && closeIdx > i + 1) {
+        flushBuffer()
+        nodes.push(
+          <code
+            key={`${keyPrefix}-code-${tokenIndex++}`}
+            className="px-1.5 py-0.5 bg-tertiary rounded text-sm text-accent"
+          >
+            {text.slice(i + 1, closeIdx)}
+          </code>
+        )
+        i = closeIdx + 1
+        continue
+      }
+    }
+
+    // 2. Inline image: ![alt](url)
+    if (text[i] === '!' && text[i + 1] === '[') {
+      const closeBracket = findMatchingBracket(text, i + 1)
+      if (closeBracket !== -1 && text[closeBracket + 1] === '(') {
+        const closeParen = findMatchingParen(text, closeBracket + 1)
+        if (closeParen !== -1) {
+          flushBuffer()
+          const alt = text.slice(i + 2, closeBracket)
+          const src = text.slice(closeBracket + 2, closeParen)
+          nodes.push(
+            <RelightableImage
+              key={`${keyPrefix}-img-${tokenIndex++}`}
+              src={src}
+              alt={alt}
+              className="inline-block rounded max-w-full my-2"
+              loading="lazy"
+            />
+          )
+          i = closeParen + 1
+          continue
+        }
+      }
+    }
+
+    // 3. Links: [text](url)
+    if (text[i] === '[') {
+      const closeBracket = findMatchingBracket(text, i)
+      if (closeBracket !== -1 && text[closeBracket + 1] === '(') {
+        const closeParen = findMatchingParen(text, closeBracket + 1)
+        if (closeParen !== -1) {
+          flushBuffer()
+          const linkText = text.slice(i + 1, closeBracket)
+          const href = text.slice(closeBracket + 2, closeParen)
+          const key = `${keyPrefix}-link-${tokenIndex++}`
+          nodes.push(
+            <a
+              key={key}
+              href={href}
+              target={href.startsWith('http') ? '_blank' : undefined}
+              rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}
+              className="text-accent hover:underline"
+            >
+              {parseInline(linkText, key)}
+            </a>
+          )
+          i = closeParen + 1
+          continue
+        }
+      }
+    }
+
+    // 4. Bold + italic: ***text***
+    if (text.startsWith('***', i) && i + 3 < text.length && !/\s/.test(text[i + 3])) {
+      const closeIdx = findClosingDelimiter(text, i + 3, '***')
+      if (closeIdx !== -1) {
+        flushBuffer()
+        const key = `${keyPrefix}-bi-${tokenIndex++}`
+        nodes.push(
+          <strong key={key} className="font-semibold text-primary">
+            <em className="italic">{parseInline(text.slice(i + 3, closeIdx), key)}</em>
           </strong>
         )
+        i = closeIdx + 3
+        continue
       }
-      if (ep.startsWith('~~') && ep.endsWith('~~')) {
-        return (
-          <s key={`${i}-${j}-strike`}>
-            {ep.slice(2, -2)}
-          </s>
+    }
+
+    // 5. Bold: **text**
+    if (text.startsWith('**', i) && i + 2 < text.length && !/\s/.test(text[i + 2])) {
+      const closeIdx = findClosingDelimiter(text, i + 2, '**')
+      if (closeIdx !== -1) {
+        flushBuffer()
+        const key = `${keyPrefix}-b-${tokenIndex++}`
+        nodes.push(
+          <strong key={key} className="font-semibold text-primary">
+            {parseInline(text.slice(i + 2, closeIdx), key)}
+          </strong>
         )
+        i = closeIdx + 2
+        continue
       }
-      if (
-        (ep.startsWith('*') && ep.endsWith('*')) ||
-        (ep.startsWith('_') && ep.endsWith('_'))
-      ) {
-        return (
-          <em key={`${i}-${j}-em`} className="italic">
-            {ep.slice(1, -1)}
+    }
+
+    // 6. Strikethrough: ~~text~~
+    if (text.startsWith('~~', i) && i + 2 < text.length && !/\s/.test(text[i + 2])) {
+      const closeIdx = findClosingDelimiter(text, i + 2, '~~')
+      if (closeIdx !== -1) {
+        flushBuffer()
+        const key = `${keyPrefix}-s-${tokenIndex++}`
+        nodes.push(<s key={key}>{parseInline(text.slice(i + 2, closeIdx), key)}</s>)
+        i = closeIdx + 2
+        continue
+      }
+    }
+
+    // 7. Italic with *: *text*
+    if (
+      text[i] === '*' &&
+      !text.startsWith('**', i) &&
+      i + 1 < text.length &&
+      !/\s/.test(text[i + 1])
+    ) {
+      const closeIdx = findClosingDelimiter(text, i + 1, '*')
+      if (closeIdx !== -1) {
+        flushBuffer()
+        const key = `${keyPrefix}-em-${tokenIndex++}`
+        nodes.push(
+          <em key={key} className="italic">
+            {parseInline(text.slice(i + 1, closeIdx), key)}
           </em>
         )
+        i = closeIdx + 1
+        continue
       }
-      return ep
-    })
-  })
+    }
+
+    // 8. Italic with _: _text_ (respecting word boundaries so foo_bar_baz stays literal)
+    if (
+      text[i] === '_' &&
+      (i === 0 || !/[a-zA-Z0-9]/.test(text[i - 1])) &&
+      i + 1 < text.length &&
+      !/\s/.test(text[i + 1])
+    ) {
+      const closeIdx = findClosingDelimiter(text, i + 1, '_')
+      if (closeIdx !== -1) {
+        flushBuffer()
+        const key = `${keyPrefix}-em-${tokenIndex++}`
+        nodes.push(
+          <em key={key} className="italic">
+            {parseInline(text.slice(i + 1, closeIdx), key)}
+          </em>
+        )
+        i = closeIdx + 1
+        continue
+      }
+    }
+
+    buffer += text[i]
+    i += 1
+  }
+
+  flushBuffer()
+  return nodes
 }
