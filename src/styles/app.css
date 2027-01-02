@@ -1,5 +1,5 @@
-/* Fira Code Font + Caveat for handwriting */
-@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Fira+Code:wght@300;400;500;600;700&family=Fira+Mono:wght@400;500;700&display=swap');
+/* Fira Code Font + Caveat for handwriting + Conference Magazine editorial fonts */
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@400;500;600;700&family=Fira+Code:wght@300;400;500;600;700&family=Fira+Mono:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&family=Lora:ital,wght@0,400..700;1,400..600&display=swap');
 
 @import 'tailwindcss';
 
@@ -596,4 +596,135 @@ body:has(:is(header, main, footer) :focus-visible) .torch-beam {
 
 @keyframes torch-led-pulse {
   50% { opacity: 0.48; }
+}
+
+/* ==========================================================================
+   Conference Magazine Homepage Shell (Scoped strictly to `/`)
+   90s Editorial Newsstand & Glossy Print Magazine
+   ========================================================================== */
+.magazine-shell {
+  --mag-desk: #241B15;
+  --mag-desk-deep: #1A130F;
+  --mag-desk-edge: #3A2C23;
+  --mag-paper: #FAF7F0;
+  --mag-paper-warm: #F2ECE0;
+  --mag-ink: #111111;
+  --mag-ink-muted: #4A433C;
+  --mag-red: #D92B2B;
+  --mag-red-dark: #B51F1F;
+  --mag-lime: #A3E635;
+  --mag-yellow: #FACC15;
+  --mag-font-display: 'Anton', Impact, 'Arial Narrow', sans-serif;
+  --mag-font-serif: 'Lora', Georgia, 'Times New Roman', serif;
+  --mag-font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  background-color: var(--mag-desk);
+  background-image:
+    radial-gradient(circle at 18% 0%, rgba(118, 81, 56, 0.24) 0%, transparent 48%),
+    radial-gradient(circle at 86% 14%, rgba(92, 62, 42, 0.2) 0%, transparent 44%),
+    linear-gradient(180deg, #281E17 0%, #241B15 35%, #1E1611 100%);
+  color: var(--mag-paper);
+  font-family: var(--mag-font-serif);
+}
+
+.magazine-shell a {
+  color: inherit;
+}
+
+.magazine-shell a:focus-visible,
+.magazine-shell button:focus-visible {
+  outline: 3px solid var(--mag-yellow);
+  outline-offset: 2px;
+}
+
+.magazine-shell .mag-paper a:focus-visible,
+.magazine-shell .mag-paper button:focus-visible {
+  outline: 3px solid var(--mag-ink);
+  outline-offset: 2px;
+}
+
+.mag-display {
+  font-family: var(--mag-font-display);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.mag-serif {
+  font-family: var(--mag-font-serif);
+}
+
+.mag-mono {
+  font-family: var(--mag-font-mono);
+}
+
+.mag-paper {
+  background-color: var(--mag-paper);
+  color: var(--mag-ink);
+}
+
+.mag-paper-shadow {
+  box-shadow:
+    0 24px 52px rgba(0, 0, 0, 0.46),
+    0 6px 16px rgba(0, 0, 0, 0.3),
+    0 0 0 1px rgba(17, 17, 17, 0.14);
+}
+
+/* Tactile glossy sheen on front cover (pure static highlight, zero motion) */
+.mag-cover-gloss {
+  background-image: linear-gradient(
+    118deg,
+    rgba(255, 255, 255, 0.26) 0%,
+    rgba(255, 255, 255, 0.06) 24%,
+    rgba(255, 255, 255, 0) 44%,
+    rgba(0, 0, 0, 0.08) 100%
+  );
+}
+
+/* Center spine gutter crease on desktop open magazine spread */
+@media (min-width: 1024px) {
+  .mag-spread-spine {
+    position: relative;
+  }
+
+  .mag-spread-spine::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 41.666667%;
+    width: 28px;
+    transform: translateX(-50%);
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      rgba(17, 17, 17, 0) 0%,
+      rgba(17, 17, 17, 0.12) 45%,
+      rgba(17, 17, 17, 0.22) 50%,
+      rgba(17, 17, 17, 0.08) 60%,
+      rgba(17, 17, 17, 0) 100%
+    );
+    z-index: 15;
+  }
+}
+
+.mag-issue-tab {
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.mag-issue-tab:hover {
+  transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .magazine-shell *,
+  .magazine-shell *::before,
+  .magazine-shell *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .mag-issue-tab:hover {
+    transform: none;
+  }
 }

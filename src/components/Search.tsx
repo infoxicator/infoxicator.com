@@ -31,13 +31,17 @@ function useSearch() {
   return context
 }
 
-export function SearchButton() {
+export function SearchButton({ className }: { className?: string } = {}) {
   const { open } = useSearch()
 
   return (
     <button
+      type="button"
       onClick={open}
-      className="flex items-center justify-center w-9 h-9 bg-secondary rounded hover:bg-tertiary transition-colors"
+      className={
+        className ??
+        'flex items-center justify-center w-9 h-9 bg-secondary rounded hover:bg-tertiary transition-colors'
+      }
       aria-label="Search posts"
     >
       <svg
