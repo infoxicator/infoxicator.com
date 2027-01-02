@@ -597,3 +597,202 @@ body:has(:is(header, main, footer) :focus-visible) .torch-beam {
 @keyframes torch-led-pulse {
   50% { opacity: 0.48; }
 }
+
+/* ==========================================================================
+   Concept 10: Living Lab Notebook (Scoped strictly to homepage `/`)
+   Archival Bell Labs / Engineering Bench Logbook
+   ========================================================================== */
+.lab-shell {
+  --font-lab-display: "Bricolage Grotesque", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-lab-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-lab-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --lab-bg: #F7F8F5;
+  --lab-surface: #FFFFFF;
+  --lab-surface-muted: #F0F3EC;
+  --lab-ink: #0F172A;
+  --lab-ink-secondary: #334155;
+  --lab-ink-muted: #556275;
+  --lab-teal: #0F766E;
+  --lab-teal-hover: #115E59;
+  --lab-teal-soft: #E6F4F1;
+  --lab-teal-border: #8CD2C8;
+  --lab-copper: #C2410C;
+  --lab-copper-soft: #FFF3EB;
+  --lab-copper-border: #F2B893;
+  --lab-rule: #D5DDD4;
+  --lab-rule-strong: #9AA7B2;
+
+  font-family: var(--font-lab-sans);
+  color: var(--lab-ink);
+  background-color: var(--lab-bg);
+  background-image:
+    linear-gradient(to right, rgba(15, 23, 42, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.045) 1px, transparent 1px),
+    linear-gradient(to right, rgba(15, 118, 110, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 118, 110, 0.06) 1px, transparent 1px);
+  background-size: 24px 24px, 24px 24px, 120px 120px, 120px 120px;
+  background-position: -1px -1px;
+  color-scheme: light;
+}
+
+@layer base {
+  .lab-shell a,
+  .lab-shell a:hover {
+    color: inherit;
+  }
+}
+
+.lab-shell :is(a, button):focus-visible {
+  outline: 2px solid var(--lab-teal);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.lab-display {
+  font-family: var(--font-lab-display);
+  letter-spacing: -0.025em;
+}
+
+.lab-mono {
+  font-family: var(--font-lab-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-sheet {
+  position: relative;
+  background-color: var(--lab-surface);
+  border: 1px solid var(--lab-rule);
+  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.04);
+}
+
+.lab-corner-ticks {
+  background-image:
+    linear-gradient(to right, var(--lab-teal) 0, var(--lab-teal) 8px, transparent 8px),
+    linear-gradient(to bottom, var(--lab-teal) 0, var(--lab-teal) 8px, transparent 8px),
+    linear-gradient(to left, var(--lab-teal) 0, var(--lab-teal) 8px, transparent 8px),
+    linear-gradient(to bottom, var(--lab-teal) 0, var(--lab-teal) 8px, transparent 8px),
+    linear-gradient(to right, var(--lab-rule-strong) 0, var(--lab-rule-strong) 8px, transparent 8px),
+    linear-gradient(to top, var(--lab-rule-strong) 0, var(--lab-rule-strong) 8px, transparent 8px),
+    linear-gradient(to left, var(--lab-rule-strong) 0, var(--lab-rule-strong) 8px, transparent 8px),
+    linear-gradient(to top, var(--lab-rule-strong) 0, var(--lab-rule-strong) 8px, transparent 8px);
+  background-repeat: no-repeat;
+  background-size:
+    8px 1px, 1px 8px,
+    8px 1px, 1px 8px,
+    8px 1px, 1px 8px,
+    8px 1px, 1px 8px;
+  background-position:
+    top left, top left,
+    top right, top right,
+    bottom left, bottom left,
+    bottom right, bottom right;
+}
+
+.lab-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-lab-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.3rem 0.5rem;
+  border-width: 1px;
+  border-style: solid;
+  white-space: nowrap;
+}
+
+.lab-stamp-shipped {
+  color: var(--lab-teal);
+  background-color: var(--lab-teal-soft);
+  border-color: var(--lab-teal-border);
+}
+
+.lab-stamp-demo {
+  color: var(--lab-copper);
+  background-color: var(--lab-copper-soft);
+  border-color: var(--lab-copper-border);
+}
+
+.lab-stamp-series {
+  color: #0E5A6D;
+  background-color: #EDF6F8;
+  border-color: #A9CFD8;
+}
+
+.lab-stamp-talk {
+  color: #334155;
+  background-color: #F1F5F9;
+  border-color: #CBD5E1;
+}
+
+.lab-link-teal {
+  color: var(--lab-teal) !important;
+  text-decoration: underline;
+  text-decoration-color: rgba(15, 118, 110, 0.32);
+  text-underline-offset: 3px;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+
+.lab-link-teal:hover {
+  color: var(--lab-teal-hover) !important;
+  text-decoration-color: var(--lab-teal-hover);
+}
+
+.lab-link-copper {
+  color: var(--lab-copper) !important;
+  text-decoration: underline;
+  text-decoration-color: rgba(194, 65, 12, 0.32);
+  text-underline-offset: 3px;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+
+.lab-link-copper:hover {
+  color: #9A3412 !important;
+  text-decoration-color: #9A3412;
+}
+
+.lab-link-slate {
+  color: var(--lab-ink) !important;
+  text-decoration: underline;
+  text-decoration-color: rgba(15, 23, 42, 0.25);
+  text-underline-offset: 3px;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+
+.lab-link-slate:hover {
+  color: var(--lab-teal) !important;
+  text-decoration-color: var(--lab-teal);
+}
+
+.lab-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0.75rem;
+  z-index: 60;
+  padding: 0.5rem 0.9rem;
+  background-color: var(--lab-ink);
+  color: #FFFFFF !important;
+  font-family: var(--font-lab-mono);
+  font-size: 0.75rem;
+  border: 1px solid var(--lab-teal);
+}
+
+.lab-skip-link:focus {
+  left: 0.75rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lab-shell,
+  .lab-shell *,
+  .lab-shell *::before,
+  .lab-shell *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

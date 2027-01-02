@@ -32,6 +32,16 @@ export const Route = createRootRoute({
       },
     ],
     links: [
+      { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+      {
+        rel: 'preconnect',
+        href: 'https://fonts.gstatic.com',
+        crossOrigin: 'anonymous',
+      },
+      {
+        rel: 'stylesheet',
+        href: 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap',
+      },
       { rel: 'stylesheet', href: appCss },
       { rel: 'icon', href: '/favicon.ico', sizes: '16x16 32x32 48x48' },
       {
@@ -106,15 +116,9 @@ function RootLayout({ children }: { children: React.ReactNode }) {
       <body className="min-h-screen flex flex-col">
         <ThemeProvider>
           <TorchStudioProvider>
-            <TorchBeam />
             <ThemeSwitcherProvider>
               <SearchProvider>
-                <Header />
-                <ThemeSwitcherPanel />
-                <main className="flex-1 w-full max-w-3xl mx-auto px-6 py-8">
-                  {children}
-                </main>
-                <Footer />
+                <AppShell>{children}</AppShell>
                 <SearchModal />
               </SearchProvider>
             </ThemeSwitcherProvider>
@@ -123,6 +127,255 @@ function RootLayout({ children }: { children: React.ReactNode }) {
         <Scripts />
       </body>
     </html>
+  )
+}
+
+function AppShell({ children }: { children: React.ReactNode }) {
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  })
+  const isHomePage = pathname === '/'
+
+  if (isHomePage) {
+    return (
+      <div className="lab-shell min-h-screen flex flex-col">
+        <a href="#main-content" className="lab-skip-link">
+          Skip to lab ledger
+        </a>
+        <LabHeader />
+        <main id="main-content" className="flex-1 w-full">
+          {children}
+        </main>
+        <LabFooter />
+      </div>
+    )
+  }
+
+  return (
+    <>
+      <TorchBeam />
+      <Header />
+      <ThemeSwitcherPanel />
+      <main className="flex-1 w-full max-w-3xl mx-auto px-6 py-8">
+        {children}
+      </main>
+      <Footer />
+    </>
+  )
+}
+
+function LabHeader() {
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  })
+  const [isMenuOpen, setIsMenuOpen] = React.useState(false)
+
+  React.useEffect(() => {
+    setIsMenuOpen(false)
+  }, [pathname])
+
+  return (
+    <header className="w-full border-b border-[#D5DDD4] bg-[#F7F8F5]/95 backdrop-blur-sm sticky top-0 z-30">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-2.5 text-[#0F172A] hover:text-[#0F766E] transition-colors"
+        >
+          <svg
+            className="w-5 h-5 text-[#0F766E] shrink-0"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1.75}
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="8" />
+            <path d="M12 2v4M12 18v4M2 12h4M18 12h4" />
+            <circle cx="12" cy="12" r="2" fill="currentColor" stroke="none" />
+          </svg>
+          <span className="lab-display font-bold text-base tracking-tight">
+            Infoxicator
+          </span>
+          <span className="hidden sm:inline-block lab-mono text-[11px] uppercase tracking-[0.14em] text-[#556275] border-l border-[#D5DDD4] pl-2.5">
+            Lab Ledger
+          </span>
+        </Link>
+
+        <nav aria-label="Primary" className="hidden md:flex items-center gap-1">
+          <Link
+            to="/blog"
+            className="lab-mono text-xs uppercase tracking-[0.08em] px-3 py-1.5 text-[#334155] hover:text-[#0F766E] hover:bg-white transition-colors"
+          >
+            Blog
+          </Link>
+          <Link
+            to="/speaking"
+            className="lab-mono text-xs uppercase tracking-[0.08em] px-3 py-1.5 text-[#334155] hover:text-[#0F766E] hover:bg-white transition-colors"
+          >
+            Speaking
+          </Link>
+          <Link
+            to="/projects"
+            className="lab-mono text-xs uppercase tracking-[0.08em] px-3 py-1.5 text-[#334155] hover:text-[#0F766E] hover:bg-white transition-colors"
+          >
+            Projects
+          </Link>
+          <Link
+            to="/about"
+            className="lab-mono text-xs uppercase tracking-[0.08em] px-3 py-1.5 text-[#334155] hover:text-[#0F766E] hover:bg-white transition-colors"
+          >
+            About
+          </Link>
+          <a
+            href="/rss.xml"
+            className="lab-mono text-xs uppercase tracking-[0.08em] px-3 py-1.5 text-[#556275] hover:text-[#C2410C] hover:bg-white transition-colors"
+          >
+            RSS
+          </a>
+          <div className="pl-2 ml-1 border-l border-[#D5DDD4]">
+            <SearchButton className="flex items-center justify-center w-8 h-8 bg-white border border-[#D5DDD4] text-[#334155] hover:text-[#0F766E] hover:border-[#0F766E] transition-colors" />
+          </div>
+        </nav>
+
+        <div className="md:hidden flex items-center gap-2">
+          <SearchButton className="flex items-center justify-center w-9 h-9 bg-white border border-[#D5DDD4] text-[#334155] hover:text-[#0F766E] transition-colors" />
+          <button
+            type="button"
+            className="flex items-center justify-center w-9 h-9 bg-white border border-[#D5DDD4] text-[#0F172A] hover:border-[#0F766E] transition-colors"
+            aria-label="Toggle navigation menu"
+            aria-expanded={isMenuOpen}
+            aria-controls="lab-mobile-menu"
+            onClick={() => setIsMenuOpen((prev) => !prev)}
+          >
+            {isMenuOpen ? (
+              <svg
+                className="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.6}
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
+              </svg>
+            ) : (
+              <svg
+                className="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.6}
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5M3.75 17.25h16.5" />
+              </svg>
+            )}
+          </button>
+        </div>
+      </div>
+
+      {isMenuOpen && (
+        <div
+          id="lab-mobile-menu"
+          className="md:hidden border-t border-[#D5DDD4] bg-white px-4 py-3"
+        >
+          <nav aria-label="Mobile navigation" className="grid grid-cols-2 gap-2">
+            <Link
+              to="/blog"
+              onClick={() => setIsMenuOpen(false)}
+              className="lab-mono text-xs uppercase tracking-[0.08em] px-3 py-2 border border-[#D5DDD4] bg-[#F7F8F5] text-[#0F172A] hover:border-[#0F766E]"
+            >
+              Blog
+            </Link>
+            <Link
+              to="/speaking"
+              onClick={() => setIsMenuOpen(false)}
+              className="lab-mono text-xs uppercase tracking-[0.08em] px-3 py-2 border border-[#D5DDD4] bg-[#F7F8F5] text-[#0F172A] hover:border-[#0F766E]"
+            >
+              Speaking
+            </Link>
+            <Link
+              to="/projects"
+              onClick={() => setIsMenuOpen(false)}
+              className="lab-mono text-xs uppercase tracking-[0.08em] px-3 py-2 border border-[#D5DDD4] bg-[#F7F8F5] text-[#0F172A] hover:border-[#0F766E]"
+            >
+              Projects
+            </Link>
+            <Link
+              to="/about"
+              onClick={() => setIsMenuOpen(false)}
+              className="lab-mono text-xs uppercase tracking-[0.08em] px-3 py-2 border border-[#D5DDD4] bg-[#F7F8F5] text-[#0F172A] hover:border-[#0F766E]"
+            >
+              About
+            </Link>
+            <a
+              href="/rss.xml"
+              className="col-span-2 lab-mono text-xs uppercase tracking-[0.08em] px-3 py-2 border border-[#D5DDD4] bg-[#F7F8F5] text-[#556275] hover:text-[#C2410C]"
+            >
+              RSS Feed (/rss.xml)
+            </a>
+          </nav>
+        </div>
+      )}
+    </header>
+  )
+}
+
+function LabFooter() {
+  return (
+    <footer className="w-full border-t border-[#D5DDD4] bg-white/90">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="lab-mono text-xs text-[#556275] flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span className="text-[#0F172A] font-medium">
+            &copy; {new Date().getFullYear()} Ruben Casas
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>Public R&amp;D Bench Ledger</span>
+          <span aria-hidden="true">·</span>
+          <span>London, UK</span>
+        </div>
+        <div className="lab-mono text-xs flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[#334155]">
+          <a
+            href="https://x.com/Infoxicador"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-[#0F766E] transition-colors"
+          >
+            X / @Infoxicador
+          </a>
+          <a
+            href="https://github.com/infoxicator"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-[#0F766E] transition-colors"
+          >
+            GitHub
+          </a>
+          <a
+            href="https://www.linkedin.com/in/ruben-casas-17100383/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-[#0F766E] transition-colors"
+          >
+            LinkedIn
+          </a>
+          <a
+            href="https://www.youtube.com/rubencasas"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-[#0F766E] transition-colors"
+          >
+            YouTube
+          </a>
+          <a
+            href="/rss.xml"
+            className="text-[#C2410C] hover:text-[#9A3412] transition-colors"
+          >
+            RSS
+          </a>
+        </div>
+      </div>
+    </footer>
   )
 }
 
