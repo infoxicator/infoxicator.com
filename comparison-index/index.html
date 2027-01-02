@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Infoxicator.com Refresh — 10 Prototype Comparison Index</title>
+  <meta name="description" content="Comparison index of 10 distinct prototype refreshes of infoxicator.com (@Infoxicador), each built on its own branch and deployed as a live Vercel preview." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f5f0;
+      --paper: #ffffff;
+      --ink: #141518;
+      --muted: #555860;
+      --line: #dfddd6;
+      --accent: #c2410c;
+      --accent-soft: #fff3eb;
+      --teal: #0f766e;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+    header {
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 1.75rem;
+      margin-bottom: 2rem;
+    }
+    .eyebrow {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    h1 {
+      font-family: "Fraunces", Georgia, serif;
+      font-size: clamp(2rem, 4.2vw, 3.1rem);
+      line-height: 1.1;
+      margin: 0.45rem 0 0.8rem;
+      letter-spacing: -0.02em;
+    }
+    .lead {
+      max-width: 72ch;
+      color: var(--muted);
+      margin: 0;
+      font-size: 1.02rem;
+    }
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      margin-top: 1.2rem;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .meta-bar span strong { color: var(--ink); }
+
+    .rec-box {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 1.25rem 1.4rem;
+      margin-bottom: 2rem;
+    }
+    .rec-box h2 {
+      font-family: "Fraunces", Georgia, serif;
+      font-size: 1.25rem;
+      margin: 0 0 0.5rem;
+    }
+    .rec-box p { margin: 0.35rem 0; color: var(--muted); font-size: 0.94rem; }
+    .rec-box strong { color: var(--ink); }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .filter-btn {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.78rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .filter-btn[aria-pressed="true"] {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 3rem;
+    }
+    .card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .card[hidden] { display: none; }
+    .swatches {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      height: 10px;
+    }
+    .card-body {
+      padding: 1.2rem 1.25rem 1.3rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      flex: 1;
+    }
+    .card-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .num {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+    .style-tag {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.7rem;
+      color: var(--muted);
+      background: #f2f1ec;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+    }
+    .card h3 {
+      font-family: "Fraunces", Georgia, serif;
+      font-size: 1.35rem;
+      margin: 0;
+      line-height: 1.2;
+    }
+    .notes {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      font-size: 0.87rem;
+      color: var(--muted);
+      flex: 1;
+    }
+    .notes strong { color: var(--ink); }
+    .flags {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.73rem;
+      color: var(--teal);
+      background: #f0fdfa;
+      border: 1px solid #ccfbf1;
+      border-radius: 6px;
+      padding: 0.45rem 0.65rem;
+    }
+    .flags.warn {
+      color: #9a3412;
+      background: #fff7ed;
+      border-color: #fed7aa;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding-top: 0.35rem;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: var(--ink);
+      color: #fff;
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.5rem 0.85rem;
+      border-radius: 7px;
+    }
+    .btn-primary:hover { background: var(--accent); }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      background: #f4f3ee;
+      color: var(--ink);
+      text-decoration: none;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.75rem;
+      padding: 0.5rem 0.7rem;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+    }
+    .btn-secondary:hover { border-color: var(--ink); }
+
+    h2.section-title {
+      font-family: "Fraunces", Georgia, serif;
+      font-size: 1.6rem;
+      margin: 2.5rem 0 1rem;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      min-width: 820px;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.75rem 0.9rem;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+    th {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      background: #faf9f6;
+    }
+    tr:last-child td { border-bottom: none; }
+    td code {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.75rem;
+      background: #f3f2ed;
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+    }
+    pre.cmd {
+      background: #141518;
+      color: #f4f4f0;
+      padding: 1rem 1.2rem;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.82rem;
+    }
+    footer {
+      margin-top: 3rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--line);
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="eyebrow">infoxicator.com · Prototype Refresh Showcase</div>
+      <h1>10 Distinct Homepage Prototypes</h1>
+      <p class="lead">
+        Built from the real <strong>infoxicator.com</strong> codebase (25 blog posts, 32 speaking items, 27 projects, and verified public X demos). Zero invented content, zero private Board content, and production (<code>main</code> / <code>www.infoxicator.com</code>) is untouched. Every prototype preserves existing article URLs, canonical metadata, and a calm single-column reading experience on <code>/$postId</code>.
+      </p>
+      <div class="meta-bar">
+        <span><strong>Base commit:</strong> main @ 6df9e4a</span>
+        <span><strong>X refs inspected:</strong> 14 / 14 opened</span>
+        <span><strong>Deployments:</strong> 10 live Vercel previews</span>
+        <span><strong>Stack:</strong> TanStack Start · React 19 · Static Prerender</span>
+      </div>
+    </header>
+
+    <section class="rec-box" aria-labelledby="rec-heading">
+      <h2 id="rec-heading">Recommendation</h2>
+      <p><strong>Top pick to ship first: #01 MCP Switchboard</strong> — it turns Ruben’s exact public identity (MCP specs, Events, Skills, developer tooling) into an unmistakable, immediately useful front door where both humans and visiting agents find the MCP 2027 series, talks, and demos in seconds, with zero asset rot risk.</p>
+      <p><strong>Strongest editorial/human alternative: #05 Stitched Ideas</strong> (best reading-order discovery across all 25 posts, zero maintenance friction) or <strong>#04 Software Shop</strong> (the highest “wow, send this to a friend” craft for Ruben’s side-project builds).</p>
+      <p><strong>Best combo if merging two ideas:</strong> Take <strong>#01 MCP Switchboard</strong> (or <strong>#10 Living Lab Notebook</strong>) as the homepage, and bring over <strong>#07 Take-away Ticket’s</strong> quiet browser-local passage clipper onto article pages as an optional reader utility.</p>
+    </section>
+
+    <div class="filters" role="group" aria-label="Filter prototypes by category">
+      <button class="filter-btn" type="button" data-filter="all" aria-pressed="true">All 10</button>
+      <button class="filter-btn" type="button" data-filter="protocol" aria-pressed="false">Protocol &amp; Builds (01, 02, 03, 10)</button>
+      <button class="filter-btn" type="button" data-filter="tactile" aria-pressed="false">Tactile &amp; Visual (04, 06, 08)</button>
+      <button class="filter-btn" type="button" data-filter="reading" aria-pressed="false">Reading &amp; Curation (05, 07, 09)</button>
+    </div>
+
+    <main id="cards" class="grid">
+      <!-- 01 -->
+      <article class="card" data-cat="protocol">
+        <div class="swatches" aria-hidden="true">
+          <span style="background:#F7F6F2"></span><span style="background:#141518"></span><span style="background:#E65100"></span><span style="background:#1D4ED8"></span>
+        </div>
+        <div class="card-body">
+          <div class="card-top"><span class="num">PROTOTYPE 01</span><span class="style-tag">Swiss Patchbay</span></div>
+          <h3>MCP Switchboard</h3>
+          <ul class="notes">
+            <li><strong>Concept:</strong> Dieter Rams–inspired visual switchboard replacing the CLI theme with interactive Tools, Resources, Prompts, and Events buses plus a Quick Patch bar.</li>
+            <li><strong>Real vs Mocked:</strong> 100% real posts, talks, projects, RSS, and client-side <code>assemble_reading_list</code>; the <code>infoxicator.com/mcp</code> JSON-RPC catalogue is clearly labeled static/mock.</li>
+            <li><strong>Productionising:</strong> Optionally wire a lightweight serverless Streamable HTTP route at <code>/mcp</code> backed by the same build-time index.</li>
+          </ul>
+          <div class="flags">Flags: Static-ready today · Optional serverless endpoint only if making /mcp live</div>
+          <div class="actions">
+            <a class="btn-primary" href="https://infoxicator-refresh-e773j4lgy-infoxicators-projects.vercel.app" target="_blank" rel="noopener">Open Preview &nearr;</a>
+            <a class="btn-secondary" href="https://infoxicator-refresh-e773j4lgy-infoxicators-projects.vercel.app/tool-calling-was-just-the-warm-up-mcp-in-2027" target="_blank" rel="noopener">Article</a>
+            <a class="btn-secondary" href="https://github.com/infoxicator/infoxicator.com/tree/prototype/01-mcp-switchboard" target="_blank" rel="noopener">Branch</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 02 -->
+      <article class="card" data-cat="protocol">
+        <div class="swatches" aria-hidden="true">
+          <span style="background:#121214"></span><span style="background:#F5EFE6"></span><span style="background:#DC2626"></span><span style="background:#D97706"></span>
+        </div>
+        <div class="card-body">
+          <div class="card-top"><span class="num">PROTOTYPE 02</span><span class="style-tag">35mm Screening Room</span></div>
+          <h3>Demo Reel</h3>
+          <ul class="notes">
+            <li><strong>Concept:</strong> Editorial 35mm contact sheet &amp; inline click-to-play Screening Bay built from 10 real Ruben demos (F1 MCP Events, Live Voice, Echo Spot, Skills, YouTube demos) with zero autoplay.</li>
+            <li><strong>Real vs Mocked:</strong> 100% real demos, local posters, GitHub repos, live links, and write-ups; nothing mocked or invented.</li>
+            <li><strong>Productionising:</strong> Self-host the 4 X MP4 files on R2/Stream so <code>video.twimg.com</code> links never expire, and capture a dedicated poster still for Skills over MCP.</li>
+          </ul>
+          <div class="flags warn">Flags: No backend needed · X MP4 URLs can expire (fallback to X post included)</div>
+          <div class="actions">
+            <a class="btn-primary" href="https://infoxicator-refresh-4romfmmui-infoxicators-projects.vercel.app" target="_blank" rel="noopener">Open Preview &nearr;</a>
+            <a class="btn-secondary" href="https://infoxicator-refresh-4romfmmui-infoxicators-projects.vercel.app/tool-calling-was-just-the-warm-up-mcp-in-2027" target="_blank" rel="noopener">Article</a>
+            <a class="btn-secondary" href="https://github.com/infoxicator/infoxicator.com/tree/prototype/02-demo-reel" target="_blank" rel="noopener">Branch</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 03 -->
+      <article class="card" data-cat="protocol">
+        <div class="swatches" aria-hidden="true">
+          <span style="background:#F6F1E7"></span><span style="background:#1E293B"></span><span style="background:#C2410C"></span><span style="background:#3F6212"></span>
+        </div>
+        <div class="card-body">
+          <div class="card-top"><span class="num">PROTOTYPE 03</span><span class="style-tag">Risograph Cutaway</span></div>
+          <h3>House of Agents</h3>
+          <ul class="notes">
+            <li><strong>Concept:</strong> Illustrated 2-story architectural SVG cutaway map of Echo Spot Desk, Agent Discussion Board, F1 Pit Wall, and Skills-over-MCP Shelf with room dossiers and floor directory.</li>
+            <li><strong>Real vs Mocked:</strong> 100% real posts, talks, repos, and photos (including real Echo Spot desk photo); Agent Board room is explicitly labeled a staged public example from public X posts.</li>
+            <li><strong>Productionising:</strong> Ready to ship statically as-is; optionally add custom print illustrations or room deep-linking via URL hash.</li>
+          </ul>
+          <div class="flags">Flags: 100% static · Zero private Board data · All local assets included</div>
+          <div class="actions">
+            <a class="btn-primary" href="https://infoxicator-refresh-afspnjv1m-infoxicators-projects.vercel.app" target="_blank" rel="noopener">Open Preview &nearr;</a>
+            <a class="btn-secondary" href="https://infoxicator-refresh-afspnjv1m-infoxicators-projects.vercel.app/tool-calling-was-just-the-warm-up-mcp-in-2027" target="_blank" rel="noopener">Article</a>
+            <a class="btn-secondary" href="https://github.com/infoxicator/infoxicator.com/tree/prototype/03-house-of-agents" target="_blank" rel="noopener">Branch</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 04 -->
+      <article class="card" data-cat="tactile">
+        <div class="swatches" aria-hidden="true">
+          <span style="background:#F7F6F1"></span><span style="background:#E8542E"></span><span style="background:#2347E0"></span><span style="background:#F2C93B"></span>
+        </div>
+        <div class="card-body">
+          <div class="card-top"><span class="num">PROTOTYPE 04</span><span class="style-tag">Bauhaus Box Shelf</span></div>
+          <h3>Software Shop</h3>
+          <ul class="notes">
+            <li><strong>Concept:</strong> Tactile Swiss/Braun studio shelf packaging 8 real builds into physical software boxes with bespoke geometric cover art, paper inserts, and unfolded one-page paper manuals.</li>
+            <li><strong>Real vs Mocked:</strong> 100% real projects, screenshots, demos, tech stacks, posts, and talks; only box model numbers (<code>RC-01–08</code>) and geometric artwork are packaging framing.</li>
+            <li><strong>Productionising:</strong> Optionally sync selected box to <code>?box=...</code> for shareable manual links and self-host display fonts.</li>
+          </ul>
+          <div class="flags">Flags: 100% static · Zero backend or missing assets</div>
+          <div class="actions">
+            <a class="btn-primary" href="https://infoxicator-refresh-gg8t2oe3h-infoxicators-projects.vercel.app" target="_blank" rel="noopener">Open Preview &nearr;</a>
+            <a class="btn-secondary" href="https://infoxicator-refresh-gg8t2oe3h-infoxicators-projects.vercel.app/tool-calling-was-just-the-warm-up-mcp-in-2027" target="_blank" rel="noopener">Article</a>
+            <a class="btn-secondary" href="https://github.com/infoxicator/infoxicator.com/tree/prototype/04-software-shop" target="_blank" rel="noopener">Branch</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 05 -->
+      <article class="card" data-cat="reading">
+        <div class="swatches" aria-hidden="true">
+          <span style="background:#F5F0E4"></span><span style="background:#3B6FA8"></span><span style="background:#D64045"></span><span style="background:#366A56"></span>
+        </div>
+        <div class="card-body">
+          <div class="card-top"><span class="num">PROTOTYPE 05</span><span class="style-tag">Linen Embroidery</span></div>
+          <h3>Stitched Ideas</h3>
+          <ul class="notes">
+            <li><strong>Concept:</strong> Handmade linen-paper sampler with pigment-coded running-stitch SVG threads connecting Ruben’s 25 essays, talks, and projects into 5 numbered Reading Orders.</li>
+            <li><strong>Real vs Mocked:</strong> 100% real essays, dates, reading times, talks, projects, and archive ledger; nothing mocked.</li>
+            <li><strong>Productionising:</strong> Optionally add <code>thread</code> / <code>threadOrder</code> frontmatter to future markdown posts so new essays auto-stitch into their topic thread.</li>
+          </ul>
+          <div class="flags">Flags: 100% static · Zero backend or missing assets</div>
+          <div class="actions">
+            <a class="btn-primary" href="https://infoxicator-refresh-8knl4ywi9-infoxicators-projects.vercel.app" target="_blank" rel="noopener">Open Preview &nearr;</a>
+            <a class="btn-secondary" href="https://infoxicator-refresh-8knl4ywi9-infoxicators-projects.vercel.app/tool-calling-was-just-the-warm-up-mcp-in-2027" target="_blank" rel="noopener">Article</a>
+            <a class="btn-secondary" href="https://github.com/infoxicator/infoxicator.com/tree/prototype/05-stitched-ideas" target="_blank" rel="noopener">Branch</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 06 -->
+      <article class="card" data-cat="tactile">
+        <div class="swatches" aria-hidden="true">
+          <span style="background:#241B15"></span><span style="background:#FAF7F0"></span><span style="background:#D92B2B"></span><span style="background:#FACC15"></span>
+        </div>
+        <div class="card-body">
+          <div class="card-top"><span class="num">PROTOTYPE 06</span><span class="style-tag">90s Print Newsstand</span></div>
+          <h3>Conference Magazine</h3>
+          <ul class="notes">
+            <li><strong>Concept:</strong> Glossy 90s editorial newsstand giving each of Ruben’s 6 major talks its own cover issue &amp; static Table of Contents pairing talk recordings with companion essays and builds.</li>
+            <li><strong>Real vs Mocked:</strong> 100% real talks, YouTube recordings, photos, posts, and projects; decorative ISSN/page numbers are editorial framing. Articles never flip.</li>
+            <li><strong>Productionising:</strong> Add real <code>slides</code> URLs to <code>speaking.ts</code> as decks are published and compress larger PNG speaking covers to WebP/AVIF.</li>
+          </ul>
+          <div class="flags warn">Flags: Static-ready · Separate slide deck URLs not yet published in repo (noted transparently)</div>
+          <div class="actions">
+            <a class="btn-primary" href="https://infoxicator-refresh-j7aa2ij20-infoxicators-projects.vercel.app" target="_blank" rel="noopener">Open Preview &nearr;</a>
+            <a class="btn-secondary" href="https://infoxicator-refresh-j7aa2ij20-infoxicators-projects.vercel.app/tool-calling-was-just-the-warm-up-mcp-in-2027" target="_blank" rel="noopener">Article</a>
+            <a class="btn-secondary" href="https://github.com/infoxicator/infoxicator.com/tree/prototype/06-conference-magazine" target="_blank" rel="noopener">Branch</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 07 -->
+      <article class="card" data-cat="reading">
+        <div class="swatches" aria-hidden="true">
+          <span style="background:#FAF3DE"></span><span style="background:#F3D97D"></span><span style="background:#0F2E26"></span><span style="background:#D94B38"></span>
+        </div>
+        <div class="card-body">
+          <div class="card-top"><span class="num">PROTOTYPE 07</span><span class="style-tag">Risograph Pass</span></div>
+          <h3>Take-away Ticket</h3>
+          <ul class="notes">
+            <li><strong>Concept:</strong> Cultural pass homepage + quiet browser-local passage clipper on article pages that builds a printable perforated Take-Away Ticket (and Markdown export) of everything you saved.</li>
+            <li><strong>Real vs Mocked:</strong> 100% real content &amp; real <code>localStorage</code> persistence; includes an optional 1-click “3-item MCP starter stub” made from real quotes/links so reviewers can test printing immediately.</li>
+            <li><strong>Productionising:</strong> Cross-browser print QA for Safari/Chrome PDF output and optional subtle saved-count badge in secondary nav routes.</li>
+          </ul>
+          <div class="flags">Flags: 100% browser-local (no backend) · Only version with quiet article-page save controls</div>
+          <div class="actions">
+            <a class="btn-primary" href="https://infoxicator-refresh-om1vxmhkc-infoxicators-projects.vercel.app" target="_blank" rel="noopener">Open Preview &nearr;</a>
+            <a class="btn-secondary" href="https://infoxicator-refresh-om1vxmhkc-infoxicators-projects.vercel.app/tool-calling-was-just-the-warm-up-mcp-in-2027" target="_blank" rel="noopener">Article</a>
+            <a class="btn-secondary" href="https://github.com/infoxicator/infoxicator.com/tree/prototype/07-take-away-ticket" target="_blank" rel="noopener">Branch</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 08 -->
+      <article class="card" data-cat="tactile">
+        <div class="swatches" aria-hidden="true">
+          <span style="background:#F5F4EE"></span><span style="background:#141414"></span><span style="background:#666660"></span><span style="background:#234E9B"></span>
+        </div>
+        <div class="card-body">
+          <div class="card-top"><span class="num">PROTOTYPE 08</span><span class="style-tag">Gallery Monograph</span></div>
+          <h3>Kaomoji Scenes</h3>
+          <ul class="notes">
+            <li><strong>Concept:</strong> Serene cotton-paper museum monograph pairing 7 original static monochrome text-art &amp; kaomoji plates (<code>aria-hidden</code>) with accessible project links on <code>/</code> only; zero article margins.</li>
+            <li><strong>Real vs Mocked:</strong> 100% real projects, posts, talks, and links; works completely with zero JavaScript.</li>
+            <li><strong>Productionising:</strong> Spot-check kaomoji glyph width across iOS/Windows/Linux and optionally self-host <code>Instrument Sans</code> + <code>IBM Plex Mono</code>.</li>
+          </ul>
+          <div class="flags">Flags: 100% static · Zero JS required · Zero backend or missing assets</div>
+          <div class="actions">
+            <a class="btn-primary" href="https://infoxicator-refresh-rb5w4w3ri-infoxicators-projects.vercel.app" target="_blank" rel="noopener">Open Preview &nearr;</a>
+            <a class="btn-secondary" href="https://infoxicator-refresh-rb5w4w3ri-infoxicators-projects.vercel.app/tool-calling-was-just-the-warm-up-mcp-in-2027" target="_blank" rel="noopener">Article</a>
+            <a class="btn-secondary" href="https://github.com/infoxicator/infoxicator.com/tree/prototype/08-kaomoji-scenes" target="_blank" rel="noopener">Branch</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 09 -->
+      <article class="card" data-cat="reading">
+        <div class="swatches" aria-hidden="true">
+          <span style="background:#F3EFE6"></span><span style="background:#FCF9F1"></span><span style="background:#1D3A66"></span><span style="background:#A5B8AC"></span>
+        </div>
+        <div class="card-body">
+          <div class="card-top"><span class="num">PROTOTYPE 09</span><span class="style-tag">Open Field Notebook</span></div>
+          <h3>Field Journal</h3>
+          <ul class="notes">
+            <li><strong>Concept:</strong> Static open field journal organized by 6 real engineering questions (e.g., “How should agents talk to tools?”) with cloth index tabs, washi-taped real photos, and dotted reading trails.</li>
+            <li><strong>Real vs Mocked:</strong> 100% real posts, excerpts, talks, projects, and local photographs; completely static with no chatbot.</li>
+            <li><strong>Productionising:</strong> Optionally add <code>?spread=</code> URL syncing for deep-linking specific questions and self-host journal fonts.</li>
+          </ul>
+          <div class="flags">Flags: 100% static · Zero backend or missing assets</div>
+          <div class="actions">
+            <a class="btn-primary" href="https://infoxicator-refresh-iuzfq0tva-infoxicators-projects.vercel.app" target="_blank" rel="noopener">Open Preview &nearr;</a>
+            <a class="btn-secondary" href="https://infoxicator-refresh-iuzfq0tva-infoxicators-projects.vercel.app/tool-calling-was-just-the-warm-up-mcp-in-2027" target="_blank" rel="noopener">Article</a>
+            <a class="btn-secondary" href="https://github.com/infoxicator/infoxicator.com/tree/prototype/09-field-journal" target="_blank" rel="noopener">Branch</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 10 -->
+      <article class="card" data-cat="protocol">
+        <div class="swatches" aria-hidden="true">
+          <span style="background:#F7F8F5"></span><span style="background:#0F172A"></span><span style="background:#0F766E"></span><span style="background:#C2410C"></span>
+        </div>
+        <div class="card-body">
+          <div class="card-top"><span class="num">PROTOTYPE 10</span><span class="style-tag">R&amp;D Bench Ledger</span></div>
+          <h3>Living Lab Notebook</h3>
+          <ul class="notes">
+            <li><strong>Concept:</strong> Bell Labs–inspired drafting-grid engineering logbook (<code>LOG-012 → LOG-001</code>) dating Ruben’s public builds and connecting every entry’s Project, Talk, and Posts triad.</li>
+            <li><strong>Real vs Mocked:</strong> 100% real dates, public demos, talks, and posts (no private Board content); original visual direction derived directly from Ruben’s work.</li>
+            <li><strong>Productionising:</strong> Add a markdown content collection (<code>src/content/lab-log/</code>) for new entries and optionally swap in dedicated Echo Spot / Live Voice thumbnails.</li>
+          </ul>
+          <div class="flags warn">Flags: 100% static · LOG-009 &amp; LOG-010 reuse verified local project stills</div>
+          <div class="actions">
+            <a class="btn-primary" href="https://infoxicator-refresh-m541cl3f7-infoxicators-projects.vercel.app" target="_blank" rel="noopener">Open Preview &nearr;</a>
+            <a class="btn-secondary" href="https://infoxicator-refresh-m541cl3f7-infoxicators-projects.vercel.app/tool-calling-was-just-the-warm-up-mcp-in-2027" target="_blank" rel="noopener">Article</a>
+            <a class="btn-secondary" href="https://github.com/infoxicator/infoxicator.com/tree/prototype/10-living-lab-notebook" target="_blank" rel="noopener">Branch</a>
+          </div>
+        </div>
+      </article>
+    </main>
+
+    <h2 class="section-title">Side-by-Side Comparison Matrix</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Concept</th>
+            <th>Art Direction</th>
+            <th>Branch</th>
+            <th>Article Pages</th>
+            <th>Backend / Asset Flags</th>
+            <th>Preview</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>01</td><td><strong>MCP Switchboard</strong></td><td>Swiss alabaster patchbay</td><td><code>prototype/01-mcp-switchboard</code></td><td>Calm, untouched</td><td>Optional live <code>/mcp</code> endpoint later</td><td><a href="https://infoxicator-refresh-e773j4lgy-infoxicators-projects.vercel.app" target="_blank" rel="noopener">Open &nearr;</a></td></tr>
+          <tr><td>02</td><td><strong>Demo Reel</strong></td><td>35mm matte cinema + tungsten paper</td><td><code>prototype/02-demo-reel</code></td><td>Calm, untouched</td><td>Self-host X MP4s for longevity</td><td><a href="https://infoxicator-refresh-4romfmmui-infoxicators-projects.vercel.app" target="_blank" rel="noopener">Open &nearr;</a></td></tr>
+          <tr><td>03</td><td><strong>House of Agents</strong></td><td>Risograph architectural cutaway</td><td><code>prototype/03-house-of-agents</code></td><td>Calm, untouched</td><td>None (staged public Board only)</td><td><a href="https://infoxicator-refresh-afspnjv1m-infoxicators-projects.vercel.app" target="_blank" rel="noopener">Open &nearr;</a></td></tr>
+          <tr><td>04</td><td><strong>Software Shop</strong></td><td>Swiss/Braun physical software boxes</td><td><code>prototype/04-software-shop</code></td><td>Calm, untouched</td><td>None</td><td><a href="https://infoxicator-refresh-gg8t2oe3h-infoxicators-projects.vercel.app" target="_blank" rel="noopener">Open &nearr;</a></td></tr>
+          <tr><td>05</td><td><strong>Stitched Ideas</strong></td><td>Handmade linen &amp; embroidery threads</td><td><code>prototype/05-stitched-ideas</code></td><td>Calm, untouched</td><td>None</td><td><a href="https://infoxicator-refresh-8knl4ywi9-infoxicators-projects.vercel.app" target="_blank" rel="noopener">Open &nearr;</a></td></tr>
+          <tr><td>06</td><td><strong>Conference Magazine</strong></td><td>90s glossy print newsstand</td><td><code>prototype/06-conference-magazine</code></td><td>Calm, no flip</td><td>Separate slide decks not in repo</td><td><a href="https://infoxicator-refresh-j7aa2ij20-infoxicators-projects.vercel.app" target="_blank" rel="noopener">Open &nearr;</a></td></tr>
+          <tr><td>07</td><td><strong>Take-away Ticket</strong></td><td>Risograph pass &amp; perforated stub</td><td><code>prototype/07-take-away-ticket</code></td><td>Quiet local save bar</td><td>None (<code>localStorage</code> only)</td><td><a href="https://infoxicator-refresh-om1vxmhkc-infoxicators-projects.vercel.app" target="_blank" rel="noopener">Open &nearr;</a></td></tr>
+          <tr><td>08</td><td><strong>Kaomoji Scenes</strong></td><td>Minimalist gallery text-art plates</td><td><code>prototype/08-kaomoji-scenes</code></td><td>Calm, zero art</td><td>None (works with 0 JS)</td><td><a href="https://infoxicator-refresh-rb5w4w3ri-infoxicators-projects.vercel.app" target="_blank" rel="noopener">Open &nearr;</a></td></tr>
+          <tr><td>09</td><td><strong>Field Journal</strong></td><td>Open linen notebook w/ cloth tabs</td><td><code>prototype/09-field-journal</code></td><td>Calm, untouched</td><td>None (static, no chatbot)</td><td><a href="https://infoxicator-refresh-iuzfq0tva-infoxicators-projects.vercel.app" target="_blank" rel="noopener">Open &nearr;</a></td></tr>
+          <tr><td>10</td><td><strong>Living Lab Notebook</strong></td><td>Bell Labs drafting-grid R&amp;D ledger</td><td><code>prototype/10-living-lab-notebook</code></td><td>Calm, untouched</td><td>Optional Echo/Voice custom stills</td><td><a href="https://infoxicator-refresh-m541cl3f7-infoxicators-projects.vercel.app" target="_blank" rel="noopener">Open &nearr;</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="section-title">Build &amp; Run Any Prototype Locally</h2>
+    <pre class="cmd">git fetch origin
+git checkout prototype/01-mcp-switchboard   # swap for any prototype branch (01–10)
+pnpm install
+pnpm dev                                    # http://localhost:8900
+pnpm build                                  # static prerender into dist/client + typecheck</pre>
+
+    <footer>
+      <span>Production <code>www.infoxicator.com</code> (<code>main</code>) is untouched.</span>
+      <span>Built autonomously with Gemini Neon (High) subagents · Jan 2027</span>
+    </footer>
+  </div>
+
+  <script>
+    const buttons = document.querySelectorAll('.filter-btn');
+    const cards = document.querySelectorAll('.card');
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const filter = btn.dataset.filter;
+        buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        cards.forEach((c) => {
+          c.hidden = filter !== 'all' && c.dataset.cat !== filter;
+        });
+      });
+    });
+  </script>
+</body>
+</html>
