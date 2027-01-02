@@ -32,6 +32,16 @@ export const Route = createRootRoute({
       },
     ],
     links: [
+      { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+      {
+        rel: 'preconnect',
+        href: 'https://fonts.gstatic.com',
+        crossOrigin: 'anonymous',
+      },
+      {
+        rel: 'stylesheet',
+        href: 'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap',
+      },
       { rel: 'stylesheet', href: appCss },
       { rel: 'icon', href: '/favicon.ico', sizes: '16x16 32x32 48x48' },
       {
@@ -106,15 +116,9 @@ function RootLayout({ children }: { children: React.ReactNode }) {
       <body className="min-h-screen flex flex-col">
         <ThemeProvider>
           <TorchStudioProvider>
-            <TorchBeam />
             <ThemeSwitcherProvider>
               <SearchProvider>
-                <Header />
-                <ThemeSwitcherPanel />
-                <main className="flex-1 w-full max-w-3xl mx-auto px-6 py-8">
-                  {children}
-                </main>
-                <Footer />
+                <AppShell>{children}</AppShell>
                 <SearchModal />
               </SearchProvider>
             </ThemeSwitcherProvider>
@@ -123,6 +127,268 @@ function RootLayout({ children }: { children: React.ReactNode }) {
         <Scripts />
       </body>
     </html>
+  )
+}
+
+function AppShell({ children }: { children: React.ReactNode }) {
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  })
+  const isHomePage = pathname === '/'
+
+  if (isHomePage) {
+    return (
+      <div className="stitched-home-shell min-h-screen flex flex-col">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#FAF7F0] focus:text-[#23201B] focus:border focus:border-[#3B6FA8] stitched-mono text-xs"
+        >
+          Skip to main content
+        </a>
+        <StitchedHeader />
+        <main id="main-content" className="flex-1 w-full">
+          {children}
+        </main>
+        <StitchedFooter />
+      </div>
+    )
+  }
+
+  return (
+    <>
+      <TorchBeam />
+      <Header />
+      <ThemeSwitcherPanel />
+      <main className="flex-1 w-full max-w-3xl mx-auto px-6 py-8">
+        {children}
+      </main>
+      <Footer />
+    </>
+  )
+}
+
+function StitchedHeader() {
+  const [isMenuOpen, setIsMenuOpen] = React.useState(false)
+
+  return (
+    <header className="w-full border-b border-dashed border-[#CBBFA8] bg-[#F5F0E4]/90 backdrop-blur-[2px]">
+      <div className="max-w-5xl mx-auto px-5 sm:px-8 py-4 flex items-center justify-between gap-4">
+        <Link
+          to="/"
+          className="group inline-flex items-center gap-2.5 text-[#23201B]"
+        >
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 16 16"
+            fill="none"
+            aria-hidden="true"
+            className="stitch-thread-svg shrink-0"
+          >
+            <circle cx="8" cy="8" r="5.5" fill="#D64045" />
+            <path
+              d="M5.4 6.7C6.4 5.2 9.4 5.1 10.5 6.8"
+              stroke="rgba(255,250,240,0.6)"
+              strokeWidth="1.2"
+              strokeLinecap="round"
+            />
+          </svg>
+          <span className="stitched-serif text-xl font-medium tracking-tight">
+            infoxicator<span className="text-[#3B6FA8]">.com</span>
+          </span>
+        </Link>
+
+        <nav
+          aria-label="Primary navigation"
+          className="hidden md:flex items-center gap-7"
+        >
+          <a
+            href="#thread-sampler"
+            className="stitched-mono text-xs uppercase tracking-[0.12em] text-[#234973] font-medium border-b-2 border-dashed border-[#3B6FA8] pb-0.5"
+          >
+            Threads
+          </a>
+          <Link
+            to="/blog"
+            className="stitched-mono text-xs uppercase tracking-[0.12em] text-[#4B453B] hover:text-[#234973] transition-colors"
+          >
+            Blog
+          </Link>
+          <Link
+            to="/speaking"
+            className="stitched-mono text-xs uppercase tracking-[0.12em] text-[#4B453B] hover:text-[#234973] transition-colors"
+          >
+            Speaking
+          </Link>
+          <Link
+            to="/projects"
+            className="stitched-mono text-xs uppercase tracking-[0.12em] text-[#4B453B] hover:text-[#234973] transition-colors"
+          >
+            Projects
+          </Link>
+          <Link
+            to="/about"
+            className="stitched-mono text-xs uppercase tracking-[0.12em] text-[#4B453B] hover:text-[#234973] transition-colors"
+          >
+            About
+          </Link>
+          <div className="[&_button]:bg-[#EDE6D6] [&_button]:text-[#23201B] [&_button]:border [&_button]:border-[#D8CEBC] [&_button]:hover:bg-[#E4DAC6]">
+            <SearchButton />
+          </div>
+        </nav>
+
+        <div className="md:hidden flex items-center gap-2">
+          <div className="[&_button]:bg-[#EDE6D6] [&_button]:text-[#23201B] [&_button]:border [&_button]:border-[#D8CEBC]">
+            <SearchButton />
+          </div>
+          <button
+            type="button"
+            className="flex items-center justify-center w-9 h-9 rounded bg-[#EDE6D6] border border-[#D8CEBC] text-[#23201B]"
+            aria-label="Toggle navigation menu"
+            aria-expanded={isMenuOpen}
+            aria-controls="stitched-mobile-menu"
+            onClick={() => setIsMenuOpen((prev) => !prev)}
+          >
+            {isMenuOpen ? (
+              <svg
+                className="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.6}
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M6 18 18 6M6 6l12 12"
+                />
+              </svg>
+            ) : (
+              <svg
+                className="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.6}
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M3.75 6.75h16.5M3.75 12h16.5M3.75 17.25h16.5"
+                />
+              </svg>
+            )}
+          </button>
+        </div>
+      </div>
+
+      {isMenuOpen && (
+        <div
+          id="stitched-mobile-menu"
+          className="md:hidden border-t border-dashed border-[#CBBFA8] bg-[#FAF7F0] px-5 py-4"
+        >
+          <nav
+            aria-label="Mobile navigation"
+            className="flex flex-col gap-3 stitched-mono text-xs uppercase tracking-[0.12em]"
+          >
+            <a
+              href="#thread-sampler"
+              onClick={() => setIsMenuOpen(false)}
+              className="text-[#234973] font-medium"
+            >
+              Threads
+            </a>
+            <Link
+              to="/blog"
+              onClick={() => setIsMenuOpen(false)}
+              className="text-[#4B453B]"
+            >
+              Blog
+            </Link>
+            <Link
+              to="/speaking"
+              onClick={() => setIsMenuOpen(false)}
+              className="text-[#4B453B]"
+            >
+              Speaking
+            </Link>
+            <Link
+              to="/projects"
+              onClick={() => setIsMenuOpen(false)}
+              className="text-[#4B453B]"
+            >
+              Projects
+            </Link>
+            <Link
+              to="/about"
+              onClick={() => setIsMenuOpen(false)}
+              className="text-[#4B453B]"
+            >
+              About
+            </Link>
+          </nav>
+        </div>
+      )}
+    </header>
+  )
+}
+
+function StitchedFooter() {
+  return (
+    <footer className="w-full mt-16 border-t border-dashed border-[#CBBFA8]">
+      <div className="max-w-5xl mx-auto px-5 sm:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="flex items-center gap-2.5 text-sm text-[#4B453B]">
+          <span
+            className="w-2 h-2 rounded-full bg-[#D64045]"
+            aria-hidden="true"
+          />
+          <span>&copy; {new Date().getFullYear()} Ruben Casas · London, UK</span>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-center gap-5 stitched-mono text-xs text-[#4B453B]">
+          <a
+            href="https://x.com/Infoxicador"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-[#234973] hover:underline underline-offset-4"
+          >
+            X / Twitter
+          </a>
+          <a
+            href="https://github.com/infoxicator"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-[#234973] hover:underline underline-offset-4"
+          >
+            GitHub
+          </a>
+          <a
+            href="https://www.linkedin.com/in/ruben-casas-17100383/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-[#234973] hover:underline underline-offset-4"
+          >
+            LinkedIn
+          </a>
+          <a
+            href="https://www.youtube.com/rubencasas"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-[#234973] hover:underline underline-offset-4"
+          >
+            YouTube
+          </a>
+          <a
+            href="/rss.xml"
+            className="hover:text-[#234973] hover:underline underline-offset-4"
+          >
+            RSS
+          </a>
+        </div>
+      </div>
+    </footer>
   )
 }
 

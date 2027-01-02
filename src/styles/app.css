@@ -597,3 +597,160 @@ body:has(:is(header, main, footer) :focus-visible) .torch-beam {
 @keyframes torch-led-pulse {
   50% { opacity: 0.48; }
 }
+
+/* ==========================================================================
+   Prototype 05: "Stitched Ideas" — Linen Paper & Embroidery Canvas
+   Strictly scoped to the homepage wrapper (.stitched-home-shell) so /$postId
+   and all secondary routes remain completely untouched and calm.
+   ========================================================================== */
+
+.stitched-home-shell {
+  --stitched-paper: #F5F0E4;
+  --stitched-card: #FAF7F0;
+  --stitched-recess: #EDE6D6;
+  --stitched-ink: #23201B;
+  --stitched-ink-soft: #4B453B;
+  --stitched-muted: #655D50;
+  --stitched-hairline: #D8CEBC;
+  --stitched-cobalt: #3B6FA8;
+  --stitched-cobalt-ink: #234973;
+  --stitched-crimson: #D64045;
+  --stitched-crimson-ink: #A3262A;
+  --stitched-sage: #366A56;
+  --stitched-ochre: #B07818;
+  --stitched-indigo: #4C4F82;
+  --stitched-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --stitched-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  color-scheme: light;
+  font-family: var(--stitched-serif);
+  color: var(--stitched-ink);
+  background-color: var(--stitched-paper);
+  background-image:
+    /* Subtle organic cotton pulp flecks & rag fibers */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='%2378674e' fill-opacity='0.14'%3E%3Ccircle cx='18' cy='24' r='0.9'/%3E%3Ccircle cx='94' cy='15' r='0.7'/%3E%3Ccircle cx='162' cy='41' r='1.1'/%3E%3Ccircle cx='204' cy='19' r='0.6'/%3E%3Ccircle cx='47' cy='88' r='0.8'/%3E%3Ccircle cx='128' cy='76' r='0.6'/%3E%3Ccircle cx='185' cy='112' r='0.9'/%3E%3Ccircle cx='29' cy='152' r='1.0'/%3E%3Ccircle cx='83' cy='139' r='0.7'/%3E%3Ccircle cx='144' cy='175' r='0.8'/%3E%3Ccircle cx='198' cy='188' r='0.7'/%3E%3Ccircle cx='61' cy='203' r='0.9'/%3E%3C/g%3E%3Cg stroke='%238c7858' stroke-opacity='0.12' stroke-width='0.7' stroke-linecap='round'%3E%3Cline x1='32' y1='52' x2='37' y2='54'/%3E%3Cline x1='154' y1='96' x2='158' y2='92'/%3E%3Cline x1='74' y1='176' x2='79' y2='178'/%3E%3Cline x1='188' y1='148' x2='193' y2='146'/%3E%3Cline x1='112' y1='34' x2='116' y2='37'/%3E%3C/g%3E%3C/svg%3E"),
+    /* Fine vertical linen warp */
+    repeating-linear-gradient(
+      90deg,
+      rgba(110, 92, 66, 0.028) 0px,
+      rgba(110, 92, 66, 0.028) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    /* Fine horizontal linen weft */
+    repeating-linear-gradient(
+      0deg,
+      rgba(110, 92, 66, 0.032) 0px,
+      rgba(110, 92, 66, 0.032) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    /* Soft handmade rag paper warmth */
+    radial-gradient(ellipse at 50% 0%, rgba(255, 253, 248, 0.65) 0%, rgba(245, 240, 228, 0) 68%);
+}
+
+.stitched-home-shell a {
+  color: inherit;
+}
+
+.stitched-home-shell a:hover {
+  color: inherit;
+}
+
+.stitched-home-shell :is(a, button, summary):focus-visible {
+  outline: 2px solid var(--stitched-cobalt);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+.stitched-home-shell ::selection {
+  background-color: rgba(59, 111, 168, 0.22);
+  color: var(--stitched-ink);
+}
+
+.stitched-serif {
+  font-family: var(--stitched-serif);
+}
+
+.stitched-mono {
+  font-family: var(--stitched-mono);
+}
+
+/* Raised embroidery cotton thread shadow */
+.stitch-thread-svg {
+  filter:
+    drop-shadow(0 0.75px 0 rgba(255, 255, 255, 0.78))
+    drop-shadow(0 1.4px 0.9px rgba(45, 34, 18, 0.22));
+}
+
+/* Tactile rag-paper swatch card */
+.stitched-swatch {
+  background-color: var(--stitched-card);
+  border: 1px solid var(--stitched-hairline);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.85) inset,
+    0 2px 6px rgba(56, 44, 24, 0.05);
+}
+
+.stitched-swatch-recessed {
+  background-color: var(--stitched-recess);
+  border: 1px solid var(--stitched-hairline);
+  box-shadow: inset 0 1px 3px rgba(56, 44, 24, 0.06);
+}
+
+/* Running stitch horizontal divider */
+.stitch-rule-cobalt {
+  height: 2px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--stitched-cobalt) 0px,
+    var(--stitched-cobalt) 9px,
+    transparent 9px,
+    transparent 15px
+  );
+  opacity: 0.7;
+}
+
+.stitch-rule-subtle {
+  height: 1px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(95, 82, 64, 0.35) 0px,
+    rgba(95, 82, 64, 0.35) 6px,
+    transparent 6px,
+    transparent 12px
+  );
+}
+
+@keyframes stitch-trace {
+  from {
+    stroke-dashoffset: 48;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.stitch-animate-trace {
+  animation: stitch-trace 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Details disclosure marker reset for archive ledger */
+.stitched-archive-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.stitched-archive-details[open] .stitched-archive-chevron {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stitched-home-shell *,
+  .stitched-home-shell *::before,
+  .stitched-home-shell *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
