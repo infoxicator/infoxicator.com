@@ -98,6 +98,11 @@ function RootComponent() {
 }
 
 function RootLayout({ children }: { children: React.ReactNode }) {
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  })
+  const isHomePage = pathname === '/'
+
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -106,15 +111,27 @@ function RootLayout({ children }: { children: React.ReactNode }) {
       <body className="min-h-screen flex flex-col">
         <ThemeProvider>
           <TorchStudioProvider>
-            <TorchBeam />
+            {!isHomePage && <TorchBeam />}
             <ThemeSwitcherProvider>
               <SearchProvider>
-                <Header />
-                <ThemeSwitcherPanel />
-                <main className="flex-1 w-full max-w-3xl mx-auto px-6 py-8">
-                  {children}
-                </main>
-                <Footer />
+                {isHomePage ? (
+                  <div className="screening-room flex-1 flex flex-col">
+                    <ScreeningHeader />
+                    <main id="main-content" className="flex-1 w-full">
+                      {children}
+                    </main>
+                    <ScreeningFooter />
+                  </div>
+                ) : (
+                  <>
+                    <Header />
+                    <ThemeSwitcherPanel />
+                    <main className="flex-1 w-full max-w-3xl mx-auto px-6 py-8">
+                      {children}
+                    </main>
+                    <Footer />
+                  </>
+                )}
                 <SearchModal />
               </SearchProvider>
             </ThemeSwitcherProvider>
@@ -123,6 +140,213 @@ function RootLayout({ children }: { children: React.ReactNode }) {
         <Scripts />
       </body>
     </html>
+  )
+}
+
+function ScreeningHeader() {
+  const [isMenuOpen, setIsMenuOpen] = React.useState(false)
+
+  return (
+    <header className="w-full bg-[#121214] border-b border-[#26262c]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:rounded focus:bg-[#f5efe6] focus:text-[#171513] focus:font-semibold"
+      >
+        Skip to screening room
+      </a>
+      <div className="sr-sprocket-strip" aria-hidden="true" />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between gap-4">
+        <Link to="/" className="flex items-center gap-3 group">
+          <span
+            className="w-2.5 h-2.5 rounded-full bg-[#dc2626] shrink-0"
+            aria-hidden="true"
+          />
+          <span className="flex flex-col">
+            <span className="sr-serif text-2xl leading-none text-[#f4efe6] group-hover:text-[#f59e0b] transition-colors">
+              Infoxicator
+            </span>
+            <span className="sr-mono text-[10px] uppercase tracking-[0.2em] text-[#a6a095] mt-0.5">
+              35mm Demo Reel · Ruben Casas
+            </span>
+          </span>
+        </Link>
+
+        <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-6">
+          <a
+            href="#screening-bay"
+            className="sr-mono text-xs uppercase tracking-wider text-[#f59e0b] hover:text-[#fbbf24] transition-colors"
+          >
+            Reels
+          </a>
+          <Link
+            to="/blog"
+            className="sr-mono text-xs uppercase tracking-wider text-[#c5bfb4] hover:text-[#f4efe6] transition-colors"
+          >
+            Blog
+          </Link>
+          <Link
+            to="/speaking"
+            className="sr-mono text-xs uppercase tracking-wider text-[#c5bfb4] hover:text-[#f4efe6] transition-colors"
+          >
+            Speaking
+          </Link>
+          <Link
+            to="/projects"
+            className="sr-mono text-xs uppercase tracking-wider text-[#c5bfb4] hover:text-[#f4efe6] transition-colors"
+          >
+            Projects
+          </Link>
+          <Link
+            to="/about"
+            className="sr-mono text-xs uppercase tracking-wider text-[#c5bfb4] hover:text-[#f4efe6] transition-colors"
+          >
+            About
+          </Link>
+          <div className="sr-search-slot">
+            <SearchButton />
+          </div>
+        </nav>
+
+        <div className="md:hidden flex items-center gap-2">
+          <div className="sr-search-slot">
+            <SearchButton />
+          </div>
+          <button
+            type="button"
+            className="flex items-center justify-center w-9 h-9 bg-[#1c1c21] text-[#f4efe6] rounded border border-[#2f2f37] hover:border-[#d97706] transition-colors"
+            aria-label="Toggle menu"
+            aria-expanded={isMenuOpen}
+            aria-controls="screening-mobile-menu"
+            onClick={() => setIsMenuOpen((prev) => !prev)}
+          >
+            {isMenuOpen ? (
+              <svg
+                className="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.5}
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
+              </svg>
+            ) : (
+              <svg
+                className="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.5}
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5M3.75 17.25h16.5" />
+              </svg>
+            )}
+          </button>
+        </div>
+      </div>
+
+      <div
+        id="screening-mobile-menu"
+        className={`md:hidden overflow-hidden transition-[max-height] duration-300 ease-in-out ${
+          isMenuOpen ? 'max-h-64' : 'max-h-0'
+        }`}
+        aria-hidden={!isMenuOpen}
+      >
+        <div className="px-4 pb-4 pt-3 border-t border-[#26262c] bg-[#16161a]">
+          <nav aria-label="Mobile navigation" className="flex flex-col gap-3">
+            <a
+              href="#screening-bay"
+              onClick={() => setIsMenuOpen(false)}
+              className="sr-mono text-xs uppercase tracking-wider text-[#f59e0b]"
+            >
+              Demo Reels
+            </a>
+            <Link
+              to="/blog"
+              onClick={() => setIsMenuOpen(false)}
+              className="sr-mono text-xs uppercase tracking-wider text-[#d3cdc2] hover:text-white"
+            >
+              Blog
+            </Link>
+            <Link
+              to="/speaking"
+              onClick={() => setIsMenuOpen(false)}
+              className="sr-mono text-xs uppercase tracking-wider text-[#d3cdc2] hover:text-white"
+            >
+              Speaking
+            </Link>
+            <Link
+              to="/projects"
+              onClick={() => setIsMenuOpen(false)}
+              className="sr-mono text-xs uppercase tracking-wider text-[#d3cdc2] hover:text-white"
+            >
+              Projects
+            </Link>
+            <Link
+              to="/about"
+              onClick={() => setIsMenuOpen(false)}
+              className="sr-mono text-xs uppercase tracking-wider text-[#d3cdc2] hover:text-white"
+            >
+              About
+            </Link>
+          </nav>
+        </div>
+      </div>
+    </header>
+  )
+}
+
+function ScreeningFooter() {
+  return (
+    <footer className="w-full bg-[#0b0b0d] border-t border-[#26262c] text-[#a6a095]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sr-mono">
+        <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3">
+          <span className="text-[#f4efe6]">&copy; {new Date().getFullYear()} Ruben Casas</span>
+          <span className="text-[#3a3a43]" aria-hidden="true">
+            ·
+          </span>
+          <span>London / South East England, UK</span>
+        </div>
+        <div className="flex flex-wrap items-center justify-center gap-5">
+          <a
+            href="https://x.com/Infoxicador"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-[#f59e0b] transition-colors"
+          >
+            X / @Infoxicador
+          </a>
+          <a
+            href="https://github.com/infoxicator"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-[#f59e0b] transition-colors"
+          >
+            GitHub
+          </a>
+          <a
+            href="https://www.linkedin.com/in/ruben-casas-17100383/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-[#f59e0b] transition-colors"
+          >
+            LinkedIn
+          </a>
+          <a
+            href="https://www.youtube.com/rubencasas"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-[#f59e0b] transition-colors"
+          >
+            YouTube
+          </a>
+          <a href="/rss.xml" className="hover:text-[#f59e0b] transition-colors">
+            RSS
+          </a>
+        </div>
+      </div>
+    </footer>
   )
 }
 

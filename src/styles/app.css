@@ -1,5 +1,5 @@
-/* Fira Code Font + Caveat for handwriting */
-@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Fira+Code:wght@300;400;500;600;700&family=Fira+Mono:wght@400;500;700&display=swap');
+/* Fira Code Font + Caveat for handwriting + Screening Room editorial typography (Instrument Serif, Plus Jakarta Sans, IBM Plex Mono) */
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Fira+Code:wght@300;400;500;600;700&family=Fira+Mono:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 
 @import 'tailwindcss';
 
@@ -596,4 +596,148 @@ body:has(:is(header, main, footer) :focus-visible) .torch-beam {
 
 @keyframes torch-led-pulse {
   50% { opacity: 0.48; }
+}
+
+/* ============================================================================
+   Prototype 02: Editorial 35mm Screening Room & Director's Contact Sheet
+   Strictly scoped to `.screening-room` (homepage `/` only).
+   Article pages (`/$postId`) and secondary routes remain untouched.
+   ============================================================================ */
+
+.screening-room {
+  --sr-slate: #121214;
+  --sr-slate-deep: #0b0b0d;
+  --sr-slate-elevated: #1a1a1f;
+  --sr-slate-border: #2a2a31;
+  --sr-slate-ink: #f4efe6;
+  --sr-slate-muted: #a6a095;
+
+  --sr-paper: #f5efe6;
+  --sr-paper-soft: #ece3d5;
+  --sr-paper-border: #d7cbb8;
+  --sr-paper-ink: #171513;
+  --sr-paper-secondary: #3f3a33;
+  --sr-paper-muted: #655e54;
+
+  --sr-rec: #dc2626;
+  --sr-amber: #d97706;
+  --sr-amber-bright: #f59e0b;
+
+  --sr-font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --sr-font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --sr-font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  background-color: var(--sr-slate);
+  color: var(--sr-slate-ink);
+  font-family: var(--sr-font-sans);
+  min-height: 100vh;
+}
+
+.screening-room a {
+  color: inherit;
+}
+
+.screening-room :focus-visible {
+  outline: 2px solid var(--sr-amber-bright);
+  outline-offset: 2px;
+}
+
+.sr-serif {
+  font-family: var(--sr-font-serif);
+}
+
+.sr-sans {
+  font-family: var(--sr-font-sans);
+}
+
+.sr-mono {
+  font-family: var(--sr-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 35mm film perforation sprocket edge */
+.sr-sprocket-strip {
+  height: 18px;
+  width: 100%;
+  background-color: #0b0b0d;
+  border-bottom: 1px solid #26262c;
+  background-image: radial-gradient(
+    circle at center,
+    transparent 0
+  );
+  position: relative;
+  overflow: hidden;
+}
+
+.sr-sprocket-strip::before {
+  content: '';
+  position: absolute;
+  inset: 4px 0;
+  background-image: repeating-linear-gradient(
+    90deg,
+    #232329 0px,
+    #232329 12px,
+    transparent 12px,
+    transparent 26px
+  );
+  mask-image: linear-gradient(90deg, transparent 0%, #000 3%, #000 97%, transparent 100%);
+  opacity: 0.9;
+}
+
+/* Subtle warm tungsten paper surface for screening sheets & program notes */
+.sr-paper-sheet {
+  background-color: var(--sr-paper);
+  color: var(--sr-paper-ink);
+  border: 1px solid var(--sr-paper-border);
+  box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.72);
+}
+
+.sr-paper-sheet :focus-visible {
+  outline: 2px solid var(--sr-amber);
+  outline-offset: 2px;
+}
+
+/* Contact sheet frame perforation marks */
+.sr-frame-sprockets {
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(245, 239, 230, 0.14) 0px,
+    rgba(245, 239, 230, 0.14) 7px,
+    transparent 7px,
+    transparent 17px
+  );
+}
+
+/* SearchButton harmonization inside Screening Room header */
+.sr-search-slot button {
+  background-color: #1c1c21;
+  color: #f4efe6;
+  border: 1px solid #2f2f37;
+}
+
+.sr-search-slot button:hover {
+  background-color: #27272e;
+  border-color: #d97706;
+}
+
+/* Viewfinder corner marks on poster gate */
+.sr-viewfinder-corner {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+  border-color: rgba(245, 239, 230, 0.45);
+}
+
+/* Respect prefers-reduced-motion strictly */
+@media (prefers-reduced-motion: reduce) {
+  .screening-room,
+  .screening-room *,
+  .screening-room *::before,
+  .screening-room *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
