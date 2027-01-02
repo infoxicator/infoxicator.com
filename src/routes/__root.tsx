@@ -32,6 +32,8 @@ export const Route = createRootRoute({
       },
     ],
     links: [
+      { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+      { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossOrigin: 'anonymous' },
       { rel: 'stylesheet', href: appCss },
       { rel: 'icon', href: '/favicon.ico', sizes: '16x16 32x32 48x48' },
       {
@@ -98,6 +100,11 @@ function RootComponent() {
 }
 
 function RootLayout({ children }: { children: React.ReactNode }) {
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  })
+  const isHomePage = pathname === '/'
+
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -106,15 +113,25 @@ function RootLayout({ children }: { children: React.ReactNode }) {
       <body className="min-h-screen flex flex-col">
         <ThemeProvider>
           <TorchStudioProvider>
-            <TorchBeam />
+            {!isHomePage && <TorchBeam />}
             <ThemeSwitcherProvider>
               <SearchProvider>
-                <Header />
-                <ThemeSwitcherPanel />
-                <main className="flex-1 w-full max-w-3xl mx-auto px-6 py-8">
-                  {children}
-                </main>
-                <Footer />
+                {isHomePage ? (
+                  <div className="field-journal-shell min-h-screen flex flex-col">
+                    <JournalHeader />
+                    <main className="flex-1 w-full">{children}</main>
+                    <JournalFooter />
+                  </div>
+                ) : (
+                  <>
+                    <Header />
+                    <ThemeSwitcherPanel />
+                    <main className="flex-1 w-full max-w-3xl mx-auto px-6 py-8">
+                      {children}
+                    </main>
+                    <Footer />
+                  </>
+                )}
                 <SearchModal />
               </SearchProvider>
             </ThemeSwitcherProvider>
@@ -123,6 +140,195 @@ function RootLayout({ children }: { children: React.ReactNode }) {
         <Scripts />
       </body>
     </html>
+  )
+}
+
+function JournalHeader() {
+  const [isMenuOpen, setIsMenuOpen] = React.useState(false)
+
+  return (
+    <header className="w-full border-b border-[rgba(29,58,102,0.12)] bg-[#F3EFE6]/85 backdrop-blur-sm sticky top-0 z-30">
+      <div className="max-w-[74rem] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-4">
+        <Link
+          to="/"
+          className="inline-flex items-baseline gap-2.5 text-[#1D3A66] hover:text-[#2A528D] transition-colors"
+        >
+          <span className="font-journal-serif text-lg sm:text-xl font-semibold tracking-tight">
+            ruben casas
+          </span>
+          <span className="text-[#1D3A66]/40" aria-hidden="true">
+            &middot;
+          </span>
+          <span className="font-journal-mono text-xs uppercase tracking-[0.14em] text-[#5C6B7E]">
+            field journal
+          </span>
+        </Link>
+
+        <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-6">
+          <Link
+            to="/blog"
+            className="text-sm font-medium text-[#334155] hover:text-[#1D3A66] transition-colors"
+          >
+            Blog
+          </Link>
+          <Link
+            to="/speaking"
+            className="text-sm font-medium text-[#334155] hover:text-[#1D3A66] transition-colors"
+          >
+            Speaking
+          </Link>
+          <Link
+            to="/projects"
+            className="text-sm font-medium text-[#334155] hover:text-[#1D3A66] transition-colors"
+          >
+            Projects
+          </Link>
+          <Link
+            to="/about"
+            className="text-sm font-medium text-[#334155] hover:text-[#1D3A66] transition-colors"
+          >
+            About
+          </Link>
+          <SearchButton className="inline-flex items-center justify-center w-8 h-8 rounded-full border border-[rgba(29,58,102,0.16)] bg-[#FCF9F1] text-[#1D3A66] hover:border-[rgba(29,58,102,0.38)] transition-colors cursor-pointer" />
+        </nav>
+
+        <div className="md:hidden flex items-center gap-2">
+          <SearchButton className="inline-flex items-center justify-center w-9 h-9 rounded-full border border-[rgba(29,58,102,0.16)] bg-[#FCF9F1] text-[#1D3A66] hover:border-[rgba(29,58,102,0.38)] transition-colors cursor-pointer" />
+          <button
+            type="button"
+            className="inline-flex items-center justify-center w-9 h-9 rounded-full border border-[rgba(29,58,102,0.16)] bg-[#FCF9F1] text-[#1D3A66] hover:border-[rgba(29,58,102,0.38)] transition-colors cursor-pointer"
+            aria-label="Toggle navigation menu"
+            aria-expanded={isMenuOpen}
+            aria-controls="journal-mobile-menu"
+            onClick={() => setIsMenuOpen((prev) => !prev)}
+          >
+            {isMenuOpen ? (
+              <svg
+                className="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.5}
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
+              </svg>
+            ) : (
+              <svg
+                className="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.5}
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M3.75 6.75h16.5M3.75 12h16.5M3.75 17.25h16.5"
+                />
+              </svg>
+            )}
+          </button>
+        </div>
+      </div>
+
+      {isMenuOpen && (
+        <div
+          id="journal-mobile-menu"
+          className="md:hidden border-t border-[rgba(29,58,102,0.12)] bg-[#FCF9F1] px-4 py-3"
+        >
+          <nav aria-label="Mobile navigation" className="flex flex-col gap-2.5">
+            <Link
+              to="/blog"
+              onClick={() => setIsMenuOpen(false)}
+              className="text-sm font-medium text-[#1D3A66] py-1"
+            >
+              Blog
+            </Link>
+            <Link
+              to="/speaking"
+              onClick={() => setIsMenuOpen(false)}
+              className="text-sm font-medium text-[#1D3A66] py-1"
+            >
+              Speaking
+            </Link>
+            <Link
+              to="/projects"
+              onClick={() => setIsMenuOpen(false)}
+              className="text-sm font-medium text-[#1D3A66] py-1"
+            >
+              Projects
+            </Link>
+            <Link
+              to="/about"
+              onClick={() => setIsMenuOpen(false)}
+              className="text-sm font-medium text-[#1D3A66] py-1"
+            >
+              About
+            </Link>
+          </nav>
+        </div>
+      )}
+    </header>
+  )
+}
+
+function JournalFooter() {
+  return (
+    <footer className="w-full border-t border-[rgba(29,58,102,0.12)] bg-[#ECE6DA]/60">
+      <div className="max-w-[74rem] mx-auto px-4 sm:px-6 lg:px-8 py-7 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-[#5C6B7E]">
+        <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-3 gap-y-1">
+          <span className="font-journal-serif font-medium text-[#1D3A66]">
+            &copy; {new Date().getFullYear()} Ruben Casas
+          </span>
+          <span aria-hidden="true">&middot;</span>
+          <span className="font-journal-mono text-xs">London, UK</span>
+          <span aria-hidden="true">&middot;</span>
+          <a href="/rss.xml" className="font-journal-mono text-xs hover:underline">
+            RSS
+          </a>
+        </div>
+        <div className="flex flex-wrap items-center justify-center gap-5 font-journal-mono text-xs">
+          <a
+            href="https://x.com/Infoxicador"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[#334155] hover:text-[#1D3A66] transition-colors"
+            aria-label="X (Twitter)"
+          >
+            x.com/Infoxicador
+          </a>
+          <a
+            href="https://github.com/infoxicator"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[#334155] hover:text-[#1D3A66] transition-colors"
+            aria-label="GitHub"
+          >
+            github
+          </a>
+          <a
+            href="https://www.linkedin.com/in/ruben-casas-17100383/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[#334155] hover:text-[#1D3A66] transition-colors"
+            aria-label="LinkedIn"
+          >
+            linkedin
+          </a>
+          <a
+            href="https://www.youtube.com/rubencasas"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[#334155] hover:text-[#1D3A66] transition-colors"
+            aria-label="YouTube"
+          >
+            youtube
+          </a>
+        </div>
+      </div>
+    </footer>
   )
 }
 
