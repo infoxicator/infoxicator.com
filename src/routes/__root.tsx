@@ -32,6 +32,12 @@ export const Route = createRootRoute({
       },
     ],
     links: [
+      { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+      { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossOrigin: 'anonymous' },
+      {
+        rel: 'stylesheet',
+        href: 'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap',
+      },
       { rel: 'stylesheet', href: appCss },
       { rel: 'icon', href: '/favicon.ico', sizes: '16x16 32x32 48x48' },
       {
@@ -109,12 +115,7 @@ function RootLayout({ children }: { children: React.ReactNode }) {
             <TorchBeam />
             <ThemeSwitcherProvider>
               <SearchProvider>
-                <Header />
-                <ThemeSwitcherPanel />
-                <main className="flex-1 w-full max-w-3xl mx-auto px-6 py-8">
-                  {children}
-                </main>
-                <Footer />
+                <PageShell>{children}</PageShell>
                 <SearchModal />
               </SearchProvider>
             </ThemeSwitcherProvider>
@@ -126,11 +127,34 @@ function RootLayout({ children }: { children: React.ReactNode }) {
   )
 }
 
-function Header() {
+function PageShell({ children }: { children: React.ReactNode }) {
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
   })
   const isHomePage = pathname === '/'
+
+  return (
+    <div className={isHomePage ? 'switchboard-shell min-h-screen flex flex-col' : 'min-h-screen flex flex-col'}>
+      <Header isHomePage={isHomePage} />
+      {!isHomePage && <ThemeSwitcherPanel />}
+      <main
+        className={
+          isHomePage
+            ? 'flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-9'
+            : 'flex-1 w-full max-w-3xl mx-auto px-6 py-8'
+        }
+      >
+        {children}
+      </main>
+      <Footer isHomePage={isHomePage} />
+    </div>
+  )
+}
+
+function Header({ isHomePage }: { isHomePage: boolean }) {
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  })
   const [isMenuOpen, setIsMenuOpen] = React.useState(false)
 
   React.useEffect(() => {
@@ -138,49 +162,85 @@ function Header() {
   }, [pathname])
 
   return (
-    <header className="w-full border-b border-theme">
-      <div className="max-w-3xl mx-auto px-6 py-4 flex items-center justify-between">
+    <header className={isHomePage ? 'w-full border-b border-[var(--sb-line)] bg-[var(--sb-surface)]' : 'w-full border-b border-theme'}>
+      <div
+        className={
+          isHomePage
+            ? 'max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between'
+            : 'max-w-3xl mx-auto px-6 py-4 flex items-center justify-between'
+        }
+      >
         <Link
           to="/"
-          className={`text-lg font-semibold text-primary hover:text-accent transition-colors ${isHomePage ? 'nav-link-active' : ''}`}
+          className={
+            isHomePage
+              ? 'sb-display text-base sm:text-lg font-bold tracking-tight text-[var(--sb-ink)] hover:text-[var(--sb-orange)] transition-colors inline-flex items-center gap-2.5'
+              : `text-lg font-semibold text-primary hover:text-accent transition-colors ${isHomePage ? 'nav-link-active' : ''}`
+          }
         >
-          ~/infoxicator
+          {isHomePage ? (
+            <>
+              <span className="sb-led sb-led-orange" aria-hidden="true" />
+              <span>INFOXICATOR</span>
+              <span className="sb-mono text-[11px] font-medium text-[var(--sb-muted)] hidden sm:inline">
+                / MCP-01
+              </span>
+            </>
+          ) : (
+            '~/infoxicator'
+          )}
         </Link>
-        <nav className="hidden md:flex items-center gap-6">
+        <nav aria-label="Primary" className="hidden md:flex items-center gap-6">
           <Link
             to="/blog"
-            className="text-sm text-muted hover:text-primary transition-colors"
+            className={
+              isHomePage
+                ? 'sb-mono text-xs uppercase tracking-wider text-[var(--sb-muted)] hover:text-[var(--sb-ink)] transition-colors'
+                : 'text-sm text-muted hover:text-primary transition-colors'
+            }
             activeProps={{ className: 'text-sm text-accent nav-link-active' }}
           >
             blog
           </Link>
           <Link
             to="/speaking"
-            className="text-sm text-muted hover:text-primary transition-colors"
+            className={
+              isHomePage
+                ? 'sb-mono text-xs uppercase tracking-wider text-[var(--sb-muted)] hover:text-[var(--sb-ink)] transition-colors'
+                : 'text-sm text-muted hover:text-primary transition-colors'
+            }
             activeProps={{ className: 'text-sm text-accent nav-link-active' }}
           >
             speaking
           </Link>
           <Link
             to="/projects"
-            className="text-sm text-muted hover:text-primary transition-colors"
+            className={
+              isHomePage
+                ? 'sb-mono text-xs uppercase tracking-wider text-[var(--sb-muted)] hover:text-[var(--sb-ink)] transition-colors'
+                : 'text-sm text-muted hover:text-primary transition-colors'
+            }
             activeProps={{ className: 'text-sm text-accent nav-link-active' }}
           >
             projects
           </Link>
           <Link
             to="/about"
-            className="text-sm text-muted hover:text-primary transition-colors"
+            className={
+              isHomePage
+                ? 'sb-mono text-xs uppercase tracking-wider text-[var(--sb-muted)] hover:text-[var(--sb-ink)] transition-colors'
+                : 'text-sm text-muted hover:text-primary transition-colors'
+            }
             activeProps={{ className: 'text-sm text-accent nav-link-active' }}
           >
             about
           </Link>
           <SearchButton />
-          <ThemeSwitcherButton />
+          {!isHomePage && <ThemeSwitcherButton />}
         </nav>
         <div className="md:hidden flex items-center gap-2">
           <SearchButton />
-          <ThemeSwitcherButton />
+          {!isHomePage && <ThemeSwitcherButton />}
           <button
             type="button"
             className="flex items-center justify-center w-9 h-9 bg-secondary rounded hover:bg-tertiary transition-colors"
@@ -223,7 +283,7 @@ function Header() {
         aria-hidden={!isMenuOpen}
       >
         <div className="px-6 pb-4 pt-2 border-t border-theme bg-secondary">
-          <nav className="flex flex-col gap-3">
+          <nav aria-label="Mobile primary" className="flex flex-col gap-3">
             <Link
               to="/blog"
               onClick={() => setIsMenuOpen(false)}
@@ -263,10 +323,16 @@ function Header() {
   )
 }
 
-function Footer() {
+function Footer({ isHomePage }: { isHomePage: boolean }) {
   return (
-    <footer className="w-full border-t border-theme">
-      <div className="max-w-3xl mx-auto px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted">
+    <footer className={isHomePage ? 'w-full border-t border-[var(--sb-line)] bg-[var(--sb-surface)]' : 'w-full border-t border-theme'}>
+      <div
+        className={
+          isHomePage
+            ? 'max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sb-mono text-[var(--sb-muted)]'
+            : 'max-w-3xl mx-auto px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted'
+        }
+      >
         <span>&copy; {new Date().getFullYear()} Ruben Casas</span>
         <div className="flex items-center gap-4">
           <a

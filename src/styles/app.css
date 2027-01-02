@@ -597,3 +597,297 @@ body:has(:is(header, main, footer) :focus-visible) .torch-beam {
 @keyframes torch-led-pulse {
   50% { opacity: 0.48; }
 }
+
+/* ==========================================================================
+   Prototype 01: MCP Switchboard (Scoped strictly to homepage .switchboard-shell)
+   Swiss-modernist broadcast patchbay / Dieter Rams hardware-manual clarity
+   ========================================================================== */
+.switchboard-shell {
+  --sb-font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --sb-font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --sb-bg: #F7F6F2;
+  --sb-surface: #FDFCFA;
+  --sb-panel: #EFEDE7;
+  --sb-recess: #E8E5DC;
+  --sb-ink: #141518;
+  --sb-ink-soft: #2D3038;
+  --sb-muted: #555965;
+  --sb-line: #D4CFC4;
+  --sb-line-strong: #141518;
+
+  --sb-orange: #E65100;
+  --sb-orange-tint: #FFF3EC;
+  --sb-cobalt: #1D4ED8;
+  --sb-cobalt-tint: #EFF4FF;
+  --sb-emerald: #059669;
+  --sb-emerald-tint: #ECFDF5;
+
+  /* Override inherited theme tokens inside the homepage shell only */
+  --bg-primary: var(--sb-bg);
+  --bg-secondary: var(--sb-panel);
+  --bg-tertiary: var(--sb-recess);
+  --text-primary: var(--sb-ink);
+  --text-secondary: var(--sb-ink-soft);
+  --text-muted: var(--sb-muted);
+  --accent: var(--sb-orange);
+  --accent-hover: #C2410C;
+  --border: var(--sb-line);
+
+  background-color: var(--sb-bg);
+  color: var(--sb-ink);
+  font-family: var(--sb-font-display);
+  color-scheme: light;
+}
+
+.switchboard-shell .sb-display {
+  font-family: var(--sb-font-display);
+}
+
+.switchboard-shell .sb-mono {
+  font-family: var(--sb-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+@layer base {
+  .switchboard-shell a {
+    color: inherit;
+  }
+
+  .switchboard-shell a:hover {
+    color: inherit;
+  }
+}
+
+body:has(.switchboard-shell) .torch-beam,
+body:has(.switchboard-shell) .torch-studio {
+  display: none !important;
+}
+
+.switchboard-shell :focus-visible {
+  outline: 2px solid var(--sb-orange);
+  outline-offset: 2px;
+}
+
+/* Structural panels & chassis */
+.sb-panel {
+  background-color: var(--sb-surface);
+  border: 1px solid var(--sb-line);
+  border-top: 2px solid var(--sb-line-strong);
+}
+
+.sb-chassis {
+  background-color: var(--sb-surface);
+  border: 1px solid var(--sb-line-strong);
+  box-shadow: 0 1px 0 rgba(20, 21, 24, 0.06);
+}
+
+.sb-subpanel {
+  background-color: var(--sb-bg);
+  border: 1px solid var(--sb-line);
+}
+
+.sb-recess {
+  background-color: var(--sb-recess);
+  border: 1px solid var(--sb-line);
+}
+
+/* Hardware LED pips */
+.sb-led {
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.sb-led-orange {
+  background-color: var(--sb-orange);
+  box-shadow: 0 0 0 2px rgba(230, 81, 0, 0.16);
+}
+
+.sb-led-cobalt {
+  background-color: var(--sb-cobalt);
+  box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.16);
+}
+
+.sb-led-emerald {
+  background-color: var(--sb-emerald);
+  box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.18);
+}
+
+.sb-led-graphite {
+  background-color: var(--sb-ink);
+  box-shadow: 0 0 0 2px rgba(20, 21, 24, 0.14);
+}
+
+.sb-led-off {
+  background-color: #C7C2B6;
+}
+
+/* Hardware Badges */
+.sb-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.45rem;
+  font-family: var(--sb-font-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  border: 1px solid transparent;
+}
+
+.sb-badge-orange {
+  background-color: var(--sb-orange);
+  color: #FDFCFA;
+}
+
+.sb-badge-cobalt {
+  background-color: var(--sb-cobalt);
+  color: #FDFCFA;
+}
+
+.sb-badge-emerald {
+  background-color: var(--sb-emerald);
+  color: #FDFCFA;
+}
+
+.sb-badge-graphite {
+  background-color: var(--sb-ink);
+  color: #FDFCFA;
+}
+
+.sb-badge-mock {
+  background-color: var(--sb-orange-tint);
+  color: #9A3412;
+  border-color: rgba(230, 81, 0, 0.35);
+}
+
+/* Tactile Hardware Keys */
+.sb-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.7rem;
+  font-family: var(--sb-font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--sb-ink);
+  background-color: var(--sb-bg);
+  border: 1px solid var(--sb-line);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.sb-key:hover {
+  background-color: var(--sb-panel);
+  border-color: var(--sb-ink);
+  color: var(--sb-ink);
+}
+
+.sb-key-strong {
+  background-color: var(--sb-surface);
+  border-color: var(--sb-ink);
+}
+
+.sb-key-strong:hover {
+  background-color: var(--sb-ink);
+  color: var(--sb-surface);
+}
+
+.sb-key-orange {
+  background-color: var(--sb-orange);
+  border-color: var(--sb-orange);
+  color: #FDFCFA !important;
+}
+
+.sb-key-orange:hover {
+  background-color: #C2410C;
+  border-color: #C2410C;
+  color: #FDFCFA !important;
+}
+
+.sb-key-cobalt {
+  background-color: var(--sb-cobalt);
+  border-color: var(--sb-cobalt);
+  color: #FDFCFA !important;
+}
+
+.sb-key-cobalt:hover {
+  background-color: #1E40AF;
+  border-color: #1E40AF;
+  color: #FDFCFA !important;
+}
+
+.sb-key-emerald {
+  background-color: var(--sb-emerald);
+  border-color: var(--sb-emerald);
+  color: #FDFCFA !important;
+}
+
+.sb-key-emerald:hover {
+  background-color: #047857;
+  border-color: #047857;
+  color: #FDFCFA !important;
+}
+
+/* 4-Channel Rocker Tabs */
+.sb-channel-tab {
+  background-color: var(--sb-bg);
+  border: 1px solid var(--sb-line);
+  cursor: pointer;
+}
+
+.sb-channel-tab:hover {
+  background-color: var(--sb-surface);
+  border-color: var(--sb-ink);
+}
+
+.sb-channel-tab-active {
+  background-color: var(--sb-surface);
+  border: 1px solid var(--sb-ink);
+  box-shadow: inset 0 -3px 0 0 var(--sb-orange);
+}
+
+.sb-channel-tab-active[data-accent='cobalt'] {
+  box-shadow: inset 0 -3px 0 0 var(--sb-cobalt);
+}
+
+.sb-channel-tab-active[data-accent='emerald'] {
+  box-shadow: inset 0 -3px 0 0 var(--sb-emerald);
+}
+
+.sb-channel-tab-active[data-accent='graphite'] {
+  box-shadow: inset 0 -3px 0 0 var(--sb-ink);
+}
+
+/* Tactile Tool & Prompt Switches */
+.sb-switch {
+  background-color: var(--sb-bg);
+  border: 1px solid var(--sb-line);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.sb-switch:hover {
+  background-color: var(--sb-surface);
+  border-color: var(--sb-ink);
+}
+
+.sb-switch-on {
+  background-color: var(--sb-orange-tint);
+  border-color: var(--sb-orange);
+  box-shadow: inset 3px 0 0 0 var(--sb-orange);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switchboard-shell *,
+  .switchboard-shell *::before,
+  .switchboard-shell *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
