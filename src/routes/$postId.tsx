@@ -4,6 +4,10 @@ import { NotFound } from '~/components/NotFound'
 import { MarkdownRenderer } from '~/components/MarkdownRenderer'
 import { RelightableImage } from '~/components/RelightableImage'
 import { ScrollProgressBar } from '~/components/ScrollProgressBar'
+import {
+  ArticlePassageClipper,
+  ArticleTicketHeaderBar,
+} from '~/components/ArticleTicketControls'
 import { seo } from '~/utils/seo'
 import { SITE_AUTHOR, SITE_NAME, buildUrl } from '~/utils/site'
 
@@ -141,6 +145,11 @@ function BlogPost() {
               </span>
             ))}
           </div>
+          <ArticleTicketHeaderBar
+            postId={post.id}
+            postTitle={post.title}
+            postExcerpt={post.excerpt}
+          />
         </header>
 
         {/* Post Content */}
@@ -150,6 +159,9 @@ function BlogPost() {
             cover={post.image ? { src: post.image, alt: post.title } : undefined}
           />
         </div>
+
+        {/* Optional Passage Clipper for Take-Away Ticket */}
+        <ArticlePassageClipper postId={post.id} postTitle={post.title} />
 
         {/* Post Footer */}
         <footer className="pt-8 border-t border-theme">

@@ -14,6 +14,7 @@ import { TorchBeam, TorchStudioProvider } from '~/components/TorchStudio'
 import { ThemeProvider, themeInitScript } from '~/components/ThemeProvider'
 import { ThemeSwitcherButton, ThemeSwitcherPanel, ThemeSwitcherProvider } from '~/components/ThemeSwitcher'
 import { SearchButton, SearchModal, SearchProvider } from '~/components/Search'
+import { useTicket } from '~/utils/ticketStore'
 import appCss from '~/styles/app.css?url'
 
 export const Route = createRootRoute({
@@ -28,10 +29,20 @@ export const Route = createRootRoute({
       },
       {
         name: 'theme-color',
-        content: '#ffffff',
+        content: '#FAF3DE',
       },
     ],
     links: [
+      { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+      {
+        rel: 'preconnect',
+        href: 'https://fonts.gstatic.com',
+        crossOrigin: 'anonymous',
+      },
+      {
+        rel: 'stylesheet',
+        href: 'https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap',
+      },
       { rel: 'stylesheet', href: appCss },
       { rel: 'icon', href: '/favicon.ico', sizes: '16x16 32x32 48x48' },
       {
@@ -66,7 +77,7 @@ export const Route = createRootRoute({
       {
         rel: 'mask-icon',
         href: '/safari-pinned-tab.svg',
-        color: '#15202B',
+        color: '#0F2E26',
       },
       { rel: 'manifest', href: '/site.webmanifest' },
       {
@@ -98,23 +109,40 @@ function RootComponent() {
 }
 
 function RootLayout({ children }: { children: React.ReactNode }) {
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  })
+  const isHomePage = pathname === '/'
+
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
-      <body className="min-h-screen flex flex-col">
+      <body className={`min-h-screen flex flex-col ${isHomePage ? 'ticket-home-shell' : ''}`}>
         <ThemeProvider>
           <TorchStudioProvider>
-            <TorchBeam />
+            {!isHomePage && <TorchBeam />}
             <ThemeSwitcherProvider>
               <SearchProvider>
-                <Header />
-                <ThemeSwitcherPanel />
-                <main className="flex-1 w-full max-w-3xl mx-auto px-6 py-8">
-                  {children}
-                </main>
-                <Footer />
+                {isHomePage ? (
+                  <>
+                    <HomePassHeader />
+                    <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+                      {children}
+                    </main>
+                    <HomePassFooter />
+                  </>
+                ) : (
+                  <>
+                    <Header />
+                    <ThemeSwitcherPanel />
+                    <main className="flex-1 w-full max-w-3xl mx-auto px-6 py-8">
+                      {children}
+                    </main>
+                    <Footer />
+                  </>
+                )}
                 <SearchModal />
               </SearchProvider>
             </ThemeSwitcherProvider>
@@ -123,6 +151,207 @@ function RootLayout({ children }: { children: React.ReactNode }) {
         <Scripts />
       </body>
     </html>
+  )
+}
+
+function HomePassHeader() {
+  const { count, hydrated } = useTicket()
+  const [isMenuOpen, setIsMenuOpen] = React.useState(false)
+
+  return (
+    <header className="ticket-home-header no-print w-full border-b-2 border-[#0F2E26] bg-[#FAF3DE]">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-4">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-2.5 !text-[#0F2E26] hover:!text-[#D94B38] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D94B38]"
+        >
+          <span
+            className="inline-flex h-7 w-7 items-center justify-center border-2 border-[#0F2E26] bg-[#F3D97D] text-xs font-bold ticket-mono"
+            aria-hidden="true"
+          >
+            ⊕
+          </span>
+          <span className="flex flex-col leading-none">
+            <span className="ticket-display text-sm sm:text-base tracking-tight">
+              INFOXICATOR
+            </span>
+            <span className="ticket-mono text-[10px] uppercase tracking-[0.16em] text-[#0F2E26]/70">
+              RUBEN CASAS · PASS 07
+            </span>
+          </span>
+        </Link>
+
+        <nav
+          aria-label="Primary navigation"
+          className="hidden md:flex items-center gap-5 text-xs uppercase tracking-[0.12em] ticket-mono"
+        >
+          <Link
+            to="/blog"
+            className="!text-[#0F2E26]/85 hover:!text-[#D94B38] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D94B38]"
+          >
+            Writing
+          </Link>
+          <Link
+            to="/speaking"
+            className="!text-[#0F2E26]/85 hover:!text-[#D94B38] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D94B38]"
+          >
+            Speaking
+          </Link>
+          <Link
+            to="/projects"
+            className="!text-[#0F2E26]/85 hover:!text-[#D94B38] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D94B38]"
+          >
+            Projects
+          </Link>
+          <Link
+            to="/about"
+            className="!text-[#0F2E26]/85 hover:!text-[#D94B38] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D94B38]"
+          >
+            About
+          </Link>
+          <a
+            href="#ticket"
+            className="inline-flex items-center gap-1.5 border-2 border-[#0F2E26] bg-[#F3D97D] px-2.5 py-1 !text-[#0F2E26] font-semibold hover:bg-[#0F2E26] hover:!text-[#FAF3DE] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D94B38]"
+          >
+            <span>Ticket</span>
+            <span className="tabular-nums bg-[#0F2E26] text-[#FAF3DE] px-1.5 py-0.5 text-[10px] leading-none">
+              {hydrated ? String(count).padStart(2, '0') : '00'}
+            </span>
+          </a>
+          <SearchButton />
+        </nav>
+
+        <div className="md:hidden flex items-center gap-2">
+          <a
+            href="#ticket"
+            className="inline-flex items-center gap-1 border-2 border-[#0F2E26] bg-[#F3D97D] px-2 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] ticket-mono !text-[#0F2E26]"
+          >
+            <span>Ticket</span>
+            <span className="tabular-nums font-bold">
+              {hydrated ? String(count).padStart(2, '0') : '00'}
+            </span>
+          </a>
+          <SearchButton />
+          <button
+            type="button"
+            className="flex items-center justify-center w-9 h-9 border-2 border-[#0F2E26] bg-[#FAF3DE] text-[#0F2E26] hover:bg-[#F3D97D] cursor-pointer"
+            aria-label="Toggle navigation menu"
+            aria-expanded={isMenuOpen}
+            aria-controls="home-mobile-menu"
+            onClick={() => setIsMenuOpen((prev) => !prev)}
+          >
+            {isMenuOpen ? (
+              <svg
+                className="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
+              </svg>
+            ) : (
+              <svg
+                className="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5M3.75 17.25h16.5" />
+              </svg>
+            )}
+          </button>
+        </div>
+      </div>
+
+      {isMenuOpen && (
+        <div
+          id="home-mobile-menu"
+          className="md:hidden border-t border-[#0F2E26]/25 bg-[#F5ECD0] px-4 py-3"
+        >
+          <nav
+            aria-label="Mobile navigation"
+            className="flex flex-col gap-2.5 text-xs uppercase tracking-[0.12em] ticket-mono"
+          >
+            <Link to="/blog" onClick={() => setIsMenuOpen(false)} className="!text-[#0F2E26] py-1">
+              Writing
+            </Link>
+            <Link to="/speaking" onClick={() => setIsMenuOpen(false)} className="!text-[#0F2E26] py-1">
+              Speaking
+            </Link>
+            <Link to="/projects" onClick={() => setIsMenuOpen(false)} className="!text-[#0F2E26] py-1">
+              Projects
+            </Link>
+            <Link to="/about" onClick={() => setIsMenuOpen(false)} className="!text-[#0F2E26] py-1">
+              About
+            </Link>
+            <a href="#ticket" onClick={() => setIsMenuOpen(false)} className="!text-[#D94B38] font-semibold py-1">
+              Jump to Take-Away Ticket ({hydrated ? count : 0})
+            </a>
+          </nav>
+        </div>
+      )}
+    </header>
+  )
+}
+
+function HomePassFooter() {
+  return (
+    <footer className="ticket-home-footer no-print w-full border-t-2 border-[#0F2E26] bg-[#F3D97D]/45 mt-12">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs ticket-mono text-[#0F2E26]/85">
+        <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+          <span aria-hidden="true">⊕</span>
+          <span>&copy; {new Date().getFullYear()} Ruben Casas</span>
+          <span aria-hidden="true">·</span>
+          <span>London, UK</span>
+          <span aria-hidden="true">·</span>
+          <span>Take-away stub stored locally</span>
+        </div>
+        <div className="flex flex-wrap items-center justify-center gap-4 uppercase tracking-[0.1em]">
+          <a
+            href="https://x.com/Infoxicador"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="!text-[#0F2E26] hover:!text-[#D94B38]"
+          >
+            X
+          </a>
+          <a
+            href="https://github.com/infoxicator"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="!text-[#0F2E26] hover:!text-[#D94B38]"
+          >
+            GitHub
+          </a>
+          <a
+            href="https://www.linkedin.com/in/ruben-casas-17100383/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="!text-[#0F2E26] hover:!text-[#D94B38]"
+          >
+            LinkedIn
+          </a>
+          <a
+            href="https://www.youtube.com/rubencasas"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="!text-[#0F2E26] hover:!text-[#D94B38]"
+          >
+            YouTube
+          </a>
+          <a
+            href="/rss.xml"
+            className="!text-[#0F2E26] hover:!text-[#D94B38]"
+          >
+            RSS
+          </a>
+        </div>
+      </div>
+    </footer>
   )
 }
 

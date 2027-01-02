@@ -597,3 +597,137 @@ body:has(:is(header, main, footer) :focus-visible) .torch-beam {
 @keyframes torch-led-pulse {
   50% { opacity: 0.48; }
 }
+
+/* ==========================================================================
+   Prototype 07: Risograph Cultural Pass & Take-Away Ticket (Scoped to `/`)
+   ========================================================================== */
+body.ticket-home-shell {
+  --ticket-desk: #EFE4C4;
+  --ticket-paper: #FAF3DE;
+  --ticket-ochre: #F3D97D;
+  --ticket-ink: #0F2E26;
+  --ticket-coral: #D94B38;
+  --font-ticket-display: "Archivo Black", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-ticket-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-ticket-mono: "IBM Plex Mono", var(--font-mono);
+
+  /* Scope shared theme variables on `/` so SearchButton & SearchModal match the pass stock */
+  --bg-primary: #FAF3DE;
+  --bg-secondary: #F5ECD0;
+  --bg-tertiary: #F3D97D;
+  --text-primary: #0F2E26;
+  --text-secondary: #21453B;
+  --text-muted: #4A655C;
+  --accent: #D94B38;
+  --accent-hover: #B43626;
+  --border: #0F2E26;
+
+  font-family: var(--font-ticket-sans);
+  background-color: var(--ticket-desk);
+  background-image: radial-gradient(rgba(15, 46, 38, 0.085) 1px, transparent 1px);
+  background-size: 16px 16px;
+  color: var(--ticket-ink);
+  color-scheme: light;
+}
+
+.ticket-home-shell .ticket-display {
+  font-family: var(--font-ticket-display);
+}
+
+.ticket-home-shell .ticket-mono {
+  font-family: var(--font-ticket-mono);
+}
+
+.ticket-home-shell .ticket-stock {
+  background-color: var(--ticket-paper);
+  background-image: radial-gradient(rgba(15, 46, 38, 0.045) 0.75px, transparent 0.75px);
+  background-size: 8px 8px;
+}
+
+/* Perforated ticket side notches matching the warm desk stock behind the stub */
+.ticket-notch-left,
+.ticket-notch-right {
+  position: absolute;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background-color: var(--ticket-desk, #EFE4C4);
+  border: 2px solid #0F2E26;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.ticket-notch-left {
+  left: -13px;
+  clip-path: inset(0 0 0 50%);
+}
+
+.ticket-notch-right {
+  right: -13px;
+  clip-path: inset(0 50% 0 0);
+}
+
+/* Keep the SearchButton inside the home pass header legible against cream stock */
+.ticket-home-header button {
+  color: #0F2E26;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.ticket-home-shell,
+  body.ticket-home-shell * {
+    transition-duration: 0.001ms !important;
+    animation-duration: 0.001ms !important;
+  }
+
+  .ticket-stamp {
+    transform: none !important;
+  }
+}
+
+/* Dedicated print layout: when printing from `/`, print ONLY the Take-Away Ticket stub */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  body.ticket-home-shell {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #0F2E26 !important;
+  }
+
+  body.ticket-home-shell .no-print,
+  body.ticket-home-shell .ticket-home-header,
+  body.ticket-home-shell .ticket-home-footer,
+  body.ticket-home-shell .ticket-home-nonprint-section {
+    display: none !important;
+  }
+
+  body.ticket-home-shell main {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  body.ticket-home-shell .ticket-printable-sheet {
+    display: block !important;
+    width: 100% !important;
+    max-width: 165mm !important;
+    margin: 0 auto !important;
+    break-inside: avoid;
+  }
+
+  body.ticket-home-shell .ticket-stock {
+    box-shadow: none !important;
+    background-color: #FAF3DE !important;
+    background-image: none !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  body.ticket-home-shell .ticket-notch-left,
+  body.ticket-home-shell .ticket-notch-right {
+    background-color: #ffffff !important;
+  }
+}
