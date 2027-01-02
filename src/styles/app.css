@@ -1,5 +1,5 @@
-/* Fira Code Font + Caveat for handwriting */
-@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Fira+Code:wght@300;400;500;600;700&family=Fira+Mono:wght@400;500;700&display=swap');
+/* Fonts: existing mono/handwriting + Swiss/Braun Software Shop (Syne, DM Sans, IBM Plex Mono) */
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Fira+Code:wght@300;400;500;600;700&family=Fira+Mono:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&family=Syne:wght@600;700;800&display=swap');
 
 @import 'tailwindcss';
 
@@ -596,4 +596,349 @@ body:has(:is(header, main, footer) :focus-visible) .torch-beam {
 
 @keyframes torch-led-pulse {
   50% { opacity: 0.48; }
+}
+
+/* ==========================================================================
+   Prototype 04 — Software Shop (Strictly scoped to Homepage `/`)
+   Swiss / Braun Retail Software Shelf on warm porcelain gallery tabletop
+   ========================================================================== */
+
+.shop-shell {
+  --shop-bg: #F7F6F1;
+  --shop-surface: #FFFEFA;
+  --shop-surface-warm: #EFECE3;
+  --shop-ink: #161616;
+  --shop-ink-soft: #4A4842;
+  --shop-ink-muted: #6C6960;
+  --shop-rule: #DDD9CE;
+  --shop-rule-strong: #161616;
+  --shop-vermilion: #E8542E;
+  --shop-klein: #2347E0;
+  --font-shop-display: 'Syne', 'DM Sans', system-ui, sans-serif;
+  --font-shop-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --font-shop-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  /* Harmonize shared components like SearchButton inside the studio shell */
+  --bg-primary: #F7F6F1;
+  --bg-secondary: #FFFEFA;
+  --bg-tertiary: #EFECE3;
+  --text-primary: #161616;
+  --text-secondary: #4A4842;
+  --text-muted: #6C6960;
+  --accent: #E8542E;
+  --accent-hover: #C94220;
+  --border: #DDD9CE;
+
+  background-color: var(--shop-bg);
+  color: var(--shop-ink);
+  font-family: var(--font-shop-sans);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.shop-shell a {
+  color: inherit;
+}
+
+.shop-shell :focus-visible {
+  outline: 2px solid var(--shop-vermilion);
+  outline-offset: 3px;
+}
+
+.shop-font-display {
+  font-family: var(--font-shop-display);
+}
+
+.shop-font-mono {
+  font-family: var(--font-shop-mono);
+}
+
+.shop-font-hand {
+  font-family: var(--font-handwriting);
+}
+
+/* Studio tabletop architectural dot/grid micro-surface */
+.shop-tabletop {
+  background-color: var(--shop-bg);
+  background-image:
+    radial-gradient(rgba(22, 22, 22, 0.065) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Shelf rail beneath standing boxes */
+.shop-shelf-surface {
+  position: relative;
+  background: linear-gradient(180deg, #F3F1EA 0%, #EAE6DC 100%);
+  border: 1px solid #DDD8CB;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+/* Physical standing software box */
+.shop-box-button {
+  position: relative;
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  padding: 20px 14px 18px 4px;
+  cursor: pointer;
+  transform-origin: bottom center;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.shop-box-button:hover {
+  transform: translateY(-6px);
+}
+
+.shop-box-button[data-selected='true'] {
+  transform: translateY(-10px);
+}
+
+/* Peeking paper manual slip above top edge of box */
+.shop-box-insert {
+  position: absolute;
+  top: 6px;
+  left: 20px;
+  right: 32px;
+  height: 22px;
+  background: #FFFEFA;
+  border: 1px solid #D8D4C7;
+  border-bottom: 0;
+  border-radius: 2px 2px 0 0;
+  box-shadow: 0 -1px 3px rgba(22, 22, 22, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px;
+  transform: rotate(-1.2deg);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 1;
+}
+
+.shop-box-button:hover .shop-box-insert,
+.shop-box-button[data-selected='true'] .shop-box-insert {
+  transform: translateY(-5px) rotate(-2deg);
+}
+
+.shop-box-paperclip {
+  position: absolute;
+  top: 0;
+  right: 30px;
+  z-index: 5;
+  transform: rotate(7deg);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.shop-box-button:hover .shop-box-paperclip,
+.shop-box-button[data-selected='true'] .shop-box-paperclip {
+  transform: translateY(-4px) rotate(11deg);
+}
+
+/* Main 3D cardboard box silhouette (front face + right side spine + cast tabletop shadow) */
+.shop-box-body {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  aspect-ratio: 4 / 5;
+  background-color: var(--box-pigment);
+  color: var(--box-ink);
+  border-radius: 3px 2px 2px 3px;
+  padding: 14px 14px 12px 16px;
+  box-shadow:
+    inset 1px 0 0 rgba(255, 255, 255, 0.24),
+    inset -1px 0 0 rgba(0, 0, 0, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.22),
+    10px 14px 20px -8px rgba(22, 22, 22, 0.26),
+    0 2px 4px rgba(22, 22, 22, 0.12);
+  transition: box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.shop-box-button:hover .shop-box-body {
+  box-shadow:
+    inset 1px 0 0 rgba(255, 255, 255, 0.26),
+    inset -1px 0 0 rgba(0, 0, 0, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.22),
+    14px 22px 28px -10px rgba(22, 22, 22, 0.34),
+    0 4px 8px rgba(22, 22, 22, 0.12);
+}
+
+.shop-box-button[data-selected='true'] .shop-box-body {
+  box-shadow:
+    inset 1px 0 0 rgba(255, 255, 255, 0.3),
+    inset -1px 0 0 rgba(0, 0, 0, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 0 0 2px #F7F6F1,
+    0 0 0 4px #161616,
+    16px 26px 32px -10px rgba(22, 22, 22, 0.36);
+}
+
+/* Subtle left-edge cardboard hinge crease */
+.shop-box-body::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 7px;
+  width: 2px;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.18) 0%,
+    rgba(255, 255, 255, 0.18) 100%
+  );
+  pointer-events: none;
+}
+
+/* 3D Right Side Spine */
+.shop-box-spine {
+  position: absolute;
+  top: 4px;
+  right: -12px;
+  width: 12px;
+  height: calc(100% - 2px);
+  background-color: var(--box-spine);
+  transform: skewY(28deg);
+  transform-origin: top left;
+  border-radius: 0 2px 2px 0;
+  box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.shop-box-spine-label {
+  writing-mode: vertical-rl;
+  font-family: var(--font-shop-mono);
+  font-size: 7.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--box-ink);
+  opacity: 0.78;
+  white-space: nowrap;
+}
+
+/* Tabletop contact shadow directly underneath standing box */
+.shop-box-shadow {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: radial-gradient(ellipse at center, rgba(22, 22, 22, 0.34) 0%, rgba(22, 22, 22, 0) 72%);
+  pointer-events: none;
+  z-index: 0;
+  transition: transform 240ms ease, opacity 240ms ease;
+}
+
+.shop-box-button:hover .shop-box-shadow,
+.shop-box-button[data-selected='true'] .shop-box-shadow {
+  transform: scaleX(0.92);
+  opacity: 0.65;
+}
+
+/* Unfolded One-Page Paper Manual Sheet */
+.shop-manual-sheet {
+  position: relative;
+  background-color: #FFFEFA;
+  border: 1px solid #D6D1C4;
+  box-shadow:
+    0 1px 0 #FFFFFF inset,
+    0 14px 36px -18px rgba(22, 22, 22, 0.22),
+    0 2px 6px rgba(22, 22, 22, 0.06);
+}
+
+/* Subtle horizontal paper fold crease */
+.shop-manual-sheet::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 3px;
+  background: linear-gradient(
+    180deg,
+    rgba(22, 22, 22, 0.055) 0%,
+    rgba(255, 255, 255, 0.75) 55%,
+    transparent 100%
+  );
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Subtle vertical center spine fold on desktop spread */
+@media (min-width: 1024px) {
+  .shop-manual-sheet::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 44%;
+    width: 18px;
+    transform: translateX(-50%);
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(22, 22, 22, 0.045) 45%,
+      rgba(255, 255, 255, 0.7) 52%,
+      transparent 100%
+    );
+    pointer-events: none;
+    z-index: 2;
+  }
+}
+
+/* Optical Disc Badge */
+.shop-disc-wrap {
+  width: 84px;
+  height: 84px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 5px 10px rgba(22, 22, 22, 0.14));
+}
+
+@media (min-width: 640px) {
+  .shop-disc-wrap {
+    width: 96px;
+    height: 96px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .shop-disc-svg {
+    transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .shop-manual-disc-trigger:hover .shop-disc-svg {
+    animation: shop-disc-spin 7s linear infinite;
+  }
+}
+
+@keyframes shop-disc-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Respect prefers-reduced-motion everywhere on Software Shop */
+@media (prefers-reduced-motion: reduce) {
+  .shop-box-button,
+  .shop-box-insert,
+  .shop-box-paperclip,
+  .shop-box-body,
+  .shop-box-shadow,
+  .shop-disc-svg {
+    transition: none !important;
+    animation: none !important;
+  }
 }

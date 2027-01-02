@@ -106,15 +106,9 @@ function RootLayout({ children }: { children: React.ReactNode }) {
       <body className="min-h-screen flex flex-col">
         <ThemeProvider>
           <TorchStudioProvider>
-            <TorchBeam />
             <ThemeSwitcherProvider>
               <SearchProvider>
-                <Header />
-                <ThemeSwitcherPanel />
-                <main className="flex-1 w-full max-w-3xl mx-auto px-6 py-8">
-                  {children}
-                </main>
-                <Footer />
+                <AppChrome>{children}</AppChrome>
                 <SearchModal />
               </SearchProvider>
             </ThemeSwitcherProvider>
@@ -123,6 +117,228 @@ function RootLayout({ children }: { children: React.ReactNode }) {
         <Scripts />
       </body>
     </html>
+  )
+}
+
+function AppChrome({ children }: { children: React.ReactNode }) {
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  })
+  const isHomePage = pathname === '/'
+
+  if (isHomePage) {
+    return (
+      <div className="shop-shell shop-tabletop">
+        <ShopHeader />
+        <main id="main-content" className="flex-1 w-full">
+          {children}
+        </main>
+        <ShopFooter />
+      </div>
+    )
+  }
+
+  return (
+    <>
+      <TorchBeam />
+      <Header />
+      <ThemeSwitcherPanel />
+      <main id="main-content" className="flex-1 w-full max-w-3xl mx-auto px-6 py-8">
+        {children}
+      </main>
+      <Footer />
+    </>
+  )
+}
+
+function ShopHeader() {
+  const [isMenuOpen, setIsMenuOpen] = React.useState(false)
+
+  return (
+    <header className="w-full border-b border-[#DDD9CE] bg-[#F7F6F1]/95 backdrop-blur-sm sticky top-0 z-30">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-4 focus:z-50 focus:px-3 focus:py-1.5 focus:bg-[#161616] focus:text-[#FFFEFA] shop-font-mono text-xs"
+      >
+        Skip to content
+      </a>
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <Link
+          to="/"
+          className="flex items-baseline gap-2.5 group"
+          aria-label="Ruben Casas — Infoxicator Software Shop Home"
+        >
+          <span className="shop-font-display text-lg sm:text-xl font-extrabold tracking-tight text-[#161616]">
+            RUBEN CASAS
+          </span>
+          <span className="shop-font-hand text-lg sm:text-xl text-[#E8542E] font-semibold -rotate-2 hidden sm:inline">
+            software shop
+          </span>
+          <span className="shop-font-mono text-[10px] uppercase tracking-[0.14em] text-[#6C6960] hidden lg:inline border border-[#DDD9CE] bg-[#FFFEFA] px-1.5 py-0.5">
+            NO. 04 · LONDON
+          </span>
+        </Link>
+
+        <nav className="hidden md:flex items-center gap-6" aria-label="Primary navigation">
+          <Link
+            to="/blog"
+            className="shop-font-mono text-xs uppercase tracking-[0.1em] text-[#4A4842] hover:text-[#E8542E] transition-colors"
+          >
+            Blog
+          </Link>
+          <Link
+            to="/speaking"
+            className="shop-font-mono text-xs uppercase tracking-[0.1em] text-[#4A4842] hover:text-[#E8542E] transition-colors"
+          >
+            Speaking
+          </Link>
+          <Link
+            to="/projects"
+            className="shop-font-mono text-xs uppercase tracking-[0.1em] text-[#4A4842] hover:text-[#E8542E] transition-colors"
+          >
+            Inventory
+          </Link>
+          <Link
+            to="/about"
+            className="shop-font-mono text-xs uppercase tracking-[0.1em] text-[#4A4842] hover:text-[#E8542E] transition-colors"
+          >
+            About
+          </Link>
+          <a
+            href="/rss.xml"
+            className="shop-font-mono text-xs uppercase tracking-[0.1em] text-[#6C6960] hover:text-[#161616] transition-colors"
+          >
+            RSS
+          </a>
+          <div className="pl-2 border-l border-[#DDD9CE]">
+            <SearchButton />
+          </div>
+        </nav>
+
+        <div className="md:hidden flex items-center gap-2">
+          <SearchButton />
+          <button
+            type="button"
+            className="flex items-center justify-center w-9 h-9 bg-[#FFFEFA] border border-[#DDD9CE] text-[#161616] hover:border-[#161616] transition-colors"
+            aria-label="Toggle navigation menu"
+            aria-expanded={isMenuOpen}
+            aria-controls="shop-mobile-menu"
+            onClick={() => setIsMenuOpen((prev) => !prev)}
+          >
+            {isMenuOpen ? (
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.75} viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
+              </svg>
+            ) : (
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.75} viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5M3.75 17.25h16.5" />
+              </svg>
+            )}
+          </button>
+        </div>
+      </div>
+
+      {isMenuOpen && (
+        <div
+          id="shop-mobile-menu"
+          className="md:hidden border-t border-[#DDD9CE] bg-[#FFFEFA] px-4 py-4"
+        >
+          <nav className="flex flex-col gap-3" aria-label="Mobile navigation">
+            <Link
+              to="/blog"
+              onClick={() => setIsMenuOpen(false)}
+              className="shop-font-mono text-xs uppercase tracking-[0.12em] text-[#161616] py-1.5 border-b border-[#EFECE3]"
+            >
+              Blog
+            </Link>
+            <Link
+              to="/speaking"
+              onClick={() => setIsMenuOpen(false)}
+              className="shop-font-mono text-xs uppercase tracking-[0.12em] text-[#161616] py-1.5 border-b border-[#EFECE3]"
+            >
+              Speaking
+            </Link>
+            <Link
+              to="/projects"
+              onClick={() => setIsMenuOpen(false)}
+              className="shop-font-mono text-xs uppercase tracking-[0.12em] text-[#161616] py-1.5 border-b border-[#EFECE3]"
+            >
+              Inventory (Projects)
+            </Link>
+            <Link
+              to="/about"
+              onClick={() => setIsMenuOpen(false)}
+              className="shop-font-mono text-xs uppercase tracking-[0.12em] text-[#161616] py-1.5 border-b border-[#EFECE3]"
+            >
+              About
+            </Link>
+            <a
+              href="/rss.xml"
+              className="shop-font-mono text-xs uppercase tracking-[0.12em] text-[#6C6960] py-1.5"
+            >
+              RSS Feed
+            </a>
+          </nav>
+        </div>
+      )}
+    </header>
+  )
+}
+
+function ShopFooter() {
+  return (
+    <footer className="w-full border-t border-[#DDD9CE] bg-[#F2F0E8]">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <p className="shop-font-mono text-xs uppercase tracking-[0.12em] text-[#161616]">
+            &copy; {new Date().getFullYear()} Ruben Casas · Infoxicator
+          </p>
+          <p className="text-xs text-[#6C6960]">
+            Printed &amp; assembled in London, UK · Static editions on TanStack Start
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-5 shop-font-mono text-xs uppercase tracking-[0.08em] text-[#4A4842]">
+          <a
+            href="https://x.com/Infoxicador"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-[#E8542E] transition-colors"
+          >
+            X / Twitter
+          </a>
+          <a
+            href="https://github.com/infoxicator"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-[#E8542E] transition-colors"
+          >
+            GitHub
+          </a>
+          <a
+            href="https://www.linkedin.com/in/ruben-casas-17100383/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-[#E8542E] transition-colors"
+          >
+            LinkedIn
+          </a>
+          <a
+            href="https://www.youtube.com/rubencasas"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-[#E8542E] transition-colors"
+          >
+            YouTube
+          </a>
+          <a
+            href="/rss.xml"
+            className="hover:text-[#E8542E] transition-colors"
+          >
+            RSS
+          </a>
+        </div>
+      </div>
+    </footer>
   )
 }
 
