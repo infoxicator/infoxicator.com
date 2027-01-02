@@ -98,6 +98,11 @@ function RootComponent() {
 }
 
 function RootLayout({ children }: { children: React.ReactNode }) {
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  })
+  const isHomePage = pathname === '/' || pathname === ''
+
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -106,16 +111,35 @@ function RootLayout({ children }: { children: React.ReactNode }) {
       <body className="min-h-screen flex flex-col">
         <ThemeProvider>
           <TorchStudioProvider>
-            <TorchBeam />
+            {!isHomePage && <TorchBeam />}
             <ThemeSwitcherProvider>
               <SearchProvider>
-                <Header />
-                <ThemeSwitcherPanel />
-                <main className="flex-1 w-full max-w-3xl mx-auto px-6 py-8">
-                  {children}
-                </main>
-                <Footer />
-                <SearchModal />
+                {isHomePage ? (
+                  <div className="monograph-page">
+                    <a href="#main-content" className="monograph-skip-link">
+                      Skip to content
+                    </a>
+                    <MonographHeader />
+                    <main
+                      id="main-content"
+                      className="flex-1 w-full max-w-[1080px] mx-auto px-5 sm:px-8 py-10 sm:py-16"
+                    >
+                      {children}
+                    </main>
+                    <MonographFooter />
+                    <SearchModal />
+                  </div>
+                ) : (
+                  <>
+                    <Header />
+                    <ThemeSwitcherPanel />
+                    <main className="flex-1 w-full max-w-3xl mx-auto px-6 py-8">
+                      {children}
+                    </main>
+                    <Footer />
+                    <SearchModal />
+                  </>
+                )}
               </SearchProvider>
             </ThemeSwitcherProvider>
           </TorchStudioProvider>
@@ -123,6 +147,190 @@ function RootLayout({ children }: { children: React.ReactNode }) {
         <Scripts />
       </body>
     </html>
+  )
+}
+
+function MonographHeader() {
+  const [isMenuOpen, setIsMenuOpen] = React.useState(false)
+
+  return (
+    <header className="w-full border-b border-[var(--mono-rule)] bg-[var(--mono-paper)]">
+      <div className="max-w-[1080px] mx-auto px-5 sm:px-8 py-4 flex items-center justify-between gap-4">
+        <Link
+          to="/"
+          className="inline-flex items-baseline gap-2.5 text-[var(--mono-ink)] hover:text-[var(--mono-cobalt)]"
+        >
+          <span className="text-[15px] font-semibold tracking-[-0.015em]">
+            Ruben Casas
+          </span>
+          <span
+            className="hidden sm:inline font-mono-plate text-[11px] uppercase tracking-[0.14em] text-[var(--mono-graphite)]"
+            aria-hidden="true"
+          >
+            / infoxicator
+          </span>
+        </Link>
+
+        <nav aria-label="Primary" className="hidden md:flex items-center gap-7">
+          <Link
+            to="/blog"
+            className="text-[13px] tracking-[0.01em] text-[var(--mono-graphite)] hover:text-[var(--mono-ink)]"
+          >
+            Writing
+          </Link>
+          <Link
+            to="/speaking"
+            className="text-[13px] tracking-[0.01em] text-[var(--mono-graphite)] hover:text-[var(--mono-ink)]"
+          >
+            Speaking
+          </Link>
+          <Link
+            to="/projects"
+            className="text-[13px] tracking-[0.01em] text-[var(--mono-graphite)] hover:text-[var(--mono-ink)]"
+          >
+            Projects
+          </Link>
+          <Link
+            to="/about"
+            className="text-[13px] tracking-[0.01em] text-[var(--mono-graphite)] hover:text-[var(--mono-ink)]"
+          >
+            About
+          </Link>
+          <div className="pl-2 border-l border-[var(--mono-rule)]">
+            <SearchButton />
+          </div>
+        </nav>
+
+        <div className="md:hidden flex items-center gap-2">
+          <SearchButton />
+          <button
+            type="button"
+            className="flex items-center justify-center w-9 h-9 bg-[var(--mono-mat)] border border-[var(--mono-rule)] text-[var(--mono-ink)] rounded"
+            aria-label="Toggle navigation menu"
+            aria-expanded={isMenuOpen}
+            aria-controls="monograph-mobile-menu"
+            onClick={() => setIsMenuOpen((prev) => !prev)}
+          >
+            {isMenuOpen ? (
+              <svg
+                className="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.5}
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
+              </svg>
+            ) : (
+              <svg
+                className="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.5}
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M3.75 6.75h16.5M3.75 12h16.5M3.75 17.25h16.5"
+                />
+              </svg>
+            )}
+          </button>
+        </div>
+      </div>
+
+      {isMenuOpen && (
+        <div
+          id="monograph-mobile-menu"
+          className="md:hidden border-t border-[var(--mono-rule)] bg-[var(--mono-mat)] px-5 py-4"
+        >
+          <nav aria-label="Mobile navigation" className="flex flex-col gap-3">
+            <Link
+              to="/blog"
+              onClick={() => setIsMenuOpen(false)}
+              className="text-sm text-[var(--mono-ink)] hover:text-[var(--mono-cobalt)]"
+            >
+              Writing
+            </Link>
+            <Link
+              to="/speaking"
+              onClick={() => setIsMenuOpen(false)}
+              className="text-sm text-[var(--mono-ink)] hover:text-[var(--mono-cobalt)]"
+            >
+              Speaking
+            </Link>
+            <Link
+              to="/projects"
+              onClick={() => setIsMenuOpen(false)}
+              className="text-sm text-[var(--mono-ink)] hover:text-[var(--mono-cobalt)]"
+            >
+              Projects
+            </Link>
+            <Link
+              to="/about"
+              onClick={() => setIsMenuOpen(false)}
+              className="text-sm text-[var(--mono-ink)] hover:text-[var(--mono-cobalt)]"
+            >
+              About
+            </Link>
+          </nav>
+        </div>
+      )}
+    </header>
+  )
+}
+
+function MonographFooter() {
+  return (
+    <footer className="w-full border-t border-[var(--mono-rule)] bg-[var(--mono-paper)]">
+      <div className="max-w-[1080px] mx-auto px-5 sm:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[13px] text-[var(--mono-graphite)]">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono-plate text-xs">
+          <span>&copy; {new Date().getFullYear()} Ruben Casas</span>
+          <span aria-hidden="true">&middot;</span>
+          <span>South East England / London, UK</span>
+        </div>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-mono-plate">
+          <a
+            href="https://x.com/Infoxicador"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-[var(--mono-cobalt)]"
+          >
+            X / @Infoxicador
+          </a>
+          <a
+            href="https://github.com/infoxicator"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-[var(--mono-cobalt)]"
+          >
+            GitHub
+          </a>
+          <a
+            href="https://www.linkedin.com/in/ruben-casas-17100383/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-[var(--mono-cobalt)]"
+          >
+            LinkedIn
+          </a>
+          <a
+            href="https://www.youtube.com/rubencasas"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-[var(--mono-cobalt)]"
+          >
+            YouTube
+          </a>
+          <a href="/rss.xml" className="hover:text-[var(--mono-cobalt)]">
+            RSS
+          </a>
+        </div>
+      </div>
+    </footer>
   )
 }
 
