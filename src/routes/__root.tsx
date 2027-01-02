@@ -28,7 +28,7 @@ export const Route = createRootRoute({
       },
       {
         name: 'theme-color',
-        content: '#ffffff',
+        content: '#F6F1E7',
       },
     ],
     links: [
@@ -66,7 +66,7 @@ export const Route = createRootRoute({
       {
         rel: 'mask-icon',
         href: '/safari-pinned-tab.svg',
-        color: '#15202B',
+        color: '#1E293B',
       },
       { rel: 'manifest', href: '/site.webmanifest' },
       {
@@ -98,23 +98,34 @@ function RootComponent() {
 }
 
 function RootLayout({ children }: { children: React.ReactNode }) {
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  })
+  const isHomePage = pathname === '/'
+
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
-      <body className="min-h-screen flex flex-col">
+      <body className={`min-h-screen flex flex-col ${isHomePage ? 'house-home-body' : ''}`}>
         <ThemeProvider>
           <TorchStudioProvider>
-            <TorchBeam />
+            {!isHomePage && <TorchBeam />}
             <ThemeSwitcherProvider>
               <SearchProvider>
-                <Header />
-                <ThemeSwitcherPanel />
-                <main className="flex-1 w-full max-w-3xl mx-auto px-6 py-8">
-                  {children}
-                </main>
-                <Footer />
+                {isHomePage ? <HouseHomeHeader /> : <Header />}
+                {!isHomePage && <ThemeSwitcherPanel />}
+                {isHomePage ? (
+                  <main id="main-content" className="flex-1 w-full house-surface">
+                    {children}
+                  </main>
+                ) : (
+                  <main id="main-content" className="flex-1 w-full max-w-3xl mx-auto px-6 py-8">
+                    {children}
+                  </main>
+                )}
+                {isHomePage ? <HouseHomeFooter /> : <Footer />}
                 <SearchModal />
               </SearchProvider>
             </ThemeSwitcherProvider>
@@ -123,6 +134,213 @@ function RootLayout({ children }: { children: React.ReactNode }) {
         <Scripts />
       </body>
     </html>
+  )
+}
+
+function HouseHomeHeader() {
+  const [isMenuOpen, setIsMenuOpen] = React.useState(false)
+
+  return (
+    <header className="house-header w-full bg-[#F6F1E7] text-[#1E293B] border-b border-[#1E293B]/20">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-4 focus:z-50 focus:px-3 focus:py-2 focus:bg-[#1E293B] focus:text-[#FBF8F1] focus:rounded-sm house-mono text-xs"
+      >
+        Skip to content
+      </a>
+      <div className="max-w-6xl mx-auto px-5 sm:px-8 py-4 flex items-center justify-between gap-4">
+        <Link
+          to="/"
+          className="group flex items-baseline gap-2.5 text-[#1E293B] hover:text-[#C2410C] transition-colors"
+        >
+          <span className="house-serif text-xl sm:text-2xl font-semibold tracking-tight">
+            Infoxicator
+          </span>
+          <span className="hidden sm:inline house-mono text-[11px] uppercase tracking-widest text-[#576475] border-l border-[#1E293B]/25 pl-2.5">
+            House of Agents · No. 03
+          </span>
+        </Link>
+
+        <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-6">
+          <Link
+            to="/blog"
+            className="house-sans text-sm font-medium text-[#334155] hover:text-[#C2410C] transition-colors"
+          >
+            Writing
+          </Link>
+          <Link
+            to="/speaking"
+            className="house-sans text-sm font-medium text-[#334155] hover:text-[#C2410C] transition-colors"
+          >
+            Speaking
+          </Link>
+          <Link
+            to="/projects"
+            className="house-sans text-sm font-medium text-[#334155] hover:text-[#C2410C] transition-colors"
+          >
+            Projects
+          </Link>
+          <Link
+            to="/about"
+            className="house-sans text-sm font-medium text-[#334155] hover:text-[#C2410C] transition-colors"
+          >
+            About
+          </Link>
+          <a
+            href="#floor-directory"
+            className="house-mono text-xs uppercase tracking-wider px-2.5 py-1 border border-[#1E293B]/25 rounded-sm text-[#1E293B] hover:border-[#C2410C] hover:text-[#C2410C] transition-colors"
+          >
+            Directory
+          </a>
+          <div className="house-search-wrap">
+            <SearchButton />
+          </div>
+        </nav>
+
+        <div className="md:hidden flex items-center gap-2">
+          <div className="house-search-wrap">
+            <SearchButton />
+          </div>
+          <button
+            type="button"
+            className="flex items-center justify-center w-9 h-9 bg-[#EDE4D3] text-[#1E293B] border border-[#1E293B]/20 rounded-sm hover:bg-[#E4D8C1] transition-colors"
+            aria-label="Toggle menu"
+            aria-expanded={isMenuOpen}
+            aria-controls="house-mobile-menu"
+            onClick={() => setIsMenuOpen((prev) => !prev)}
+          >
+            {isMenuOpen ? (
+              <svg
+                className="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.5}
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
+              </svg>
+            ) : (
+              <svg
+                className="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.5}
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5M3.75 17.25h16.5" />
+              </svg>
+            )}
+          </button>
+        </div>
+      </div>
+
+      <div
+        id="house-mobile-menu"
+        className={`md:hidden overflow-hidden transition-[max-height] duration-300 ease-in-out ${
+          isMenuOpen ? 'max-h-72' : 'max-h-0'
+        }`}
+        aria-hidden={!isMenuOpen}
+      >
+        <div className="px-5 pb-4 pt-3 border-t border-[#1E293B]/15 bg-[#EDE4D3]">
+          <nav aria-label="Mobile navigation" className="flex flex-col gap-3 house-sans">
+            <Link
+              to="/blog"
+              onClick={() => setIsMenuOpen(false)}
+              className="text-sm font-medium text-[#1E293B] hover:text-[#C2410C]"
+            >
+              Writing
+            </Link>
+            <Link
+              to="/speaking"
+              onClick={() => setIsMenuOpen(false)}
+              className="text-sm font-medium text-[#1E293B] hover:text-[#C2410C]"
+            >
+              Speaking
+            </Link>
+            <Link
+              to="/projects"
+              onClick={() => setIsMenuOpen(false)}
+              className="text-sm font-medium text-[#1E293B] hover:text-[#C2410C]"
+            >
+              Projects
+            </Link>
+            <Link
+              to="/about"
+              onClick={() => setIsMenuOpen(false)}
+              className="text-sm font-medium text-[#1E293B] hover:text-[#C2410C]"
+            >
+              About
+            </Link>
+            <a
+              href="#floor-directory"
+              onClick={() => setIsMenuOpen(false)}
+              className="house-mono text-xs uppercase tracking-wider text-[#B45309] pt-1 border-t border-[#1E293B]/15"
+            >
+              Jump to Floor Directory ↓
+            </a>
+          </nav>
+        </div>
+      </div>
+    </header>
+  )
+}
+
+function HouseHomeFooter() {
+  return (
+    <footer className="house-footer w-full bg-[#EDE4D3] text-[#334155] border-t-2 border-[#1E293B]">
+      <div className="max-w-6xl mx-auto px-5 sm:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <p className="house-serif text-base font-semibold text-[#1E293B]">
+            Ruben Casas · Infoxicator
+          </p>
+          <p className="house-mono text-xs text-[#576475]">
+            &copy; {new Date().getFullYear()} · Drawn in London / South East England · Plate III — House of Agents
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-4 house-mono text-xs">
+          <a
+            href="https://x.com/Infoxicador"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[#1E293B] hover:text-[#C2410C] transition-colors"
+          >
+            X / @Infoxicador
+          </a>
+          <a
+            href="https://github.com/infoxicator"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[#1E293B] hover:text-[#C2410C] transition-colors"
+          >
+            GitHub
+          </a>
+          <a
+            href="https://www.linkedin.com/in/ruben-casas-17100383/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[#1E293B] hover:text-[#C2410C] transition-colors"
+          >
+            LinkedIn
+          </a>
+          <a
+            href="https://www.youtube.com/rubencasas"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[#1E293B] hover:text-[#C2410C] transition-colors"
+          >
+            YouTube
+          </a>
+          <a
+            href="/rss.xml"
+            className="text-[#1E293B] hover:text-[#C2410C] transition-colors"
+          >
+            RSS
+          </a>
+        </div>
+      </div>
+    </footer>
   )
 }
 

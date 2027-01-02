@@ -1,5 +1,5 @@
-/* Fira Code Font + Caveat for handwriting */
-@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Fira+Code:wght@300;400;500;600;700&family=Fira+Mono:wght@400;500;700&display=swap');
+/* Fira Code Font + Caveat for handwriting + House of Agents Gazette fonts */
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Fira+Code:wght@300;400;500;600;700&family=Fira+Mono:wght@400;500;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 
 @import 'tailwindcss';
 
@@ -596,4 +596,132 @@ body:has(:is(header, main, footer) :focus-visible) .torch-beam {
 
 @keyframes torch-led-pulse {
   50% { opacity: 0.48; }
+}
+
+
+/* ==========================================================================
+   Prototype 03 — House of Agents (Scoped Strictly to Homepage `/`)
+   Art Direction: Architectural Risograph Cutaway / Illustrated Gazette
+   ========================================================================== */
+
+@layer base {
+  .house-home-body {
+    background-color: #F6F1E7;
+    color: #1E293B;
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    --accent: #C2410C;
+    --accent-hover: #9A3412;
+  }
+
+  .house-home-body a {
+    color: inherit;
+  }
+
+  .house-home-body a:hover {
+    color: #C2410C;
+  }
+}
+
+.house-home-body :focus-visible {
+  outline: 2.5px solid #C2410C;
+  outline-offset: 2px;
+}
+
+.house-serif {
+  font-family: "Fraunces", Georgia, "Times New Roman", serif;
+  font-variation-settings: "SOFT" 40, "WONK" 0;
+}
+
+.house-sans {
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+
+.house-mono {
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.house-paper-card {
+  background-color: #FBF8F1;
+  border: 1px solid rgba(30, 41, 59, 0.22);
+  border-radius: 2px;
+}
+
+.house-search-wrap button {
+  background-color: #EDE4D3;
+  color: #1E293B;
+  border: 1px solid rgba(30, 41, 59, 0.22);
+  border-radius: 2px;
+}
+
+.house-search-wrap button:hover {
+  background-color: #E3D7C0;
+  color: #C2410C;
+}
+
+.house-svg-room {
+  transition: opacity 180ms ease;
+}
+
+.house-hotspot {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+.house-hotspot:hover {
+  background: rgba(180, 83, 9, 0.06);
+}
+
+.house-hotspot:focus-visible {
+  outline: 3px solid #C2410C;
+  outline-offset: -3px;
+  background: rgba(194, 65, 12, 0.07);
+}
+
+.house-hotspot-pin {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.45rem;
+  height: 1.45rem;
+  padding: 0 0.3rem;
+  border-radius: 9999px;
+  background-color: #FBF8F1;
+  color: #1E293B;
+  border: 1.5px solid #1E293B;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.65rem;
+  font-weight: 600;
+  line-height: 1;
+  box-shadow: 0 1px 2px rgba(30, 41, 59, 0.2);
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.house-hotspot:hover .house-hotspot-pin {
+  border-color: #C2410C;
+  color: #C2410C;
+}
+
+.house-hotspot-pin-active {
+  background-color: #C2410C;
+  border-color: #1E293B;
+  color: #FBF8F1;
+}
+
+.house-hotspot:hover .house-hotspot-pin-active {
+  color: #FBF8F1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .house-home-body *,
+  .house-svg-room,
+  .house-hotspot,
+  .house-hotspot-pin {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
 }
